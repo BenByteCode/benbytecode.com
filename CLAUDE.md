@@ -29,7 +29,12 @@ Static marketing/portfolio site for BenByteCode (benbytecode.com), built with As
 
 ## Deployment
 
-Hosted on AWS Amplify, configured by `amplify.yml`: `npm ci` → `npm run build`, serving `dist/`. It also defines an apex → `www` 301 redirect and a catch-all `/<*>` → `/index.html` 200 rewrite. Recent history shows several rollbacks of this file, so treat changes to it carefully and confirm with the user before editing.
+Pushing to `main` deploys to production automatically. Treat every push to `main` as a production deploy.
+
+- **Build:** AWS Amplify Hosting (app `d3398yk51xv8lb`, region `us-east-2`) builds `main` using `amplify.yml`: `npm ci` → `npm run build` → serves `dist/`. The repo's `amplify.yml` overrides the build spec stored in the Amplify console.
+- **Redirects/rewrites are not configured in `amplify.yml`** — the build spec has no such key, and anything added there is silently ignored. Amplify-level rules live in the console (Hosting → Rewrites and redirects; currently none). Don't add an SPA-style `/<*>` → `/index.html` rewrite: this is a multi-page static site and it would break `/projects` and `/about`.
+- **DNS and edge:** Cloudflare sits in front of Amplify (proxied DNS for `benbytecode.com` and `www`). The apex → `www` 301 is handled by a Cloudflare Redirect Rule, not by Amplify.
+- Inspect state read-only with the AWS CLI, e.g. `aws amplify list-jobs --region us-east-2 --app-id d3398yk51xv8lb --branch-name main`.
 
 ## Notes
 
