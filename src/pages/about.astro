@@ -15,6 +15,22 @@ interface TeamMember {
 }
 
 const team: TeamMember[] = teamData as TeamMember[];
+
+// Full class strings so Tailwind always emits them (no dynamic interpolation).
+// Unknown color values fall back to code-blue.
+const colorClasses: Record<string, { border: string; text: string; hoverText: string }> = {
+  'code-blue': {
+    border: 'border-code-blue/50',
+    text: 'text-code-blue',
+    hoverText: 'hover:text-code-blue',
+  },
+  'code-green': {
+    border: 'border-code-green/50',
+    text: 'text-code-green',
+    hoverText: 'hover:text-code-green',
+  },
+};
+const fallbackColor = colorClasses['code-blue'];
 ---
 
 <Layout title="About Us - BenByteCode">
@@ -58,9 +74,11 @@ const team: TeamMember[] = teamData as TeamMember[];
       </p>
       
       <div class="grid grid-cols-1 md:grid-cols-2 gap-12 max-w-4xl mx-auto">
-        {team.map(member => (
-          <div class={`p-8 rounded-xl bg-gray-800 shadow-xl border border-${member.color}/50`}>
-            <h3 class={`text-3xl font-bold mb-2 text-${member.color}`}>
+        {team.map(member => {
+          const c = colorClasses[member.color] ?? fallbackColor;
+          return (
+          <div class={`p-8 rounded-xl bg-gray-800 shadow-xl border ${c.border}`}>
+            <h3 class={`text-3xl font-bold mb-2 ${c.text}`}>
               {member.name}
             </h3>
             <p class="text-lg font-semibold text-code-green mb-6">
@@ -74,7 +92,7 @@ const team: TeamMember[] = teamData as TeamMember[];
                 <svg class="w-6 h-6 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
                 </svg>
-                <a href={`mailto:${member.email}`} class={`hover:text-${member.color} transition-colors break-words`}>
+                <a href={`mailto:${member.email}`} class={`${c.hoverText} transition-colors break-words`}>
                   {member.email}
                 </a>
               </div>
@@ -90,7 +108,8 @@ const team: TeamMember[] = teamData as TeamMember[];
               </div> */}
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   </main>
