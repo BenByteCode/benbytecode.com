@@ -1,0 +1,144 @@
+---
+name: site-orchestrator
+description: "benbytecode.com 사이트 변경·배포를 조율한다. 프로젝트·팀원·문구 추가/수정, 페이지·스타일 변경, 빌드 확인, dev/test 미리보기·main 배포, 배포 확인, '배포 안 됨/빌드 실패/변경이 안 보임' 진단 요청에 사용한다. 다시 실행, 수정, 보완, 검증만 다시, 배포 확인만 다시 같은 후속 요청에도 사용한다. 단순 질문은 직접 답한다."
+---
+
+# benbytecode.com 오케스트레이터
+
+변경 → 검증 → (사용자 승인) → 푸시 → 배포 확인을 잇는다. 리더(메인 세션)는 작업을 나누고, 결과를 모으고, 사용자 승인을 받고, git 커밋·푸시를 한다. 사이트 소스를 직접 고치지 않는다. 왜냐하면 편집자와 검증자를 분리해야 같은 맹점이 그대로 프로덕션에 나가지 않기 때문이다.
+
+## 실행 모드: 서브에이전트 위임 (+ 편집자 재호출)
+
+| 단계 | 모드 | 이유 |
+| --- | --- | --- |
+| 편집 | `site-editor` 서브에이전트. 재작업은 같은 에이전트 ID로 `SendMessage` | 재작업 시 앞서 읽은 코드 맥락을 유지하면 수정이 빠르다 |
+| 검증 | `site-verifier`를 **매번 새로** 실행 | 이전 판단에 끌려가지 않는 독립 검증이 목적 |
+| 배포 확인 | `deploy-ops` 단발 실행 | 결과만 필요하고 피드백 루프가 없다 |
+
+이 런타임의 `Agent`에는 `name` 매개변수가 없을 수 있다. 실행 결과로 받은 에이전트 ID를 `_workspace/tasks.md`에 적고, 그 ID로 `SendMessage`한다. `TaskCreate` 같은 작업 목록 도구는 쓰지 않는다(없어도 동작하도록 파일 보드가 기준).
+
+## 에이전트 구성
+
+| 에이전트 | `subagent_type` | 입력 | 산출물 |
+| --- | --- | --- | --- |
+| site-editor | `site-editor` | 사용자 요청 원문 / 검증 Blocking | 소스 변경 + `_workspace/01_editor_changes.md` |
+| site-verifier | `site-verifier` | 요청 원문 + `01_editor_changes.md` 경로 | 보고서 본문 → 리더가 `_workspace/02_verifier_report.md`(재검증은 `02_verifier_report_r{N}.md`)로 저장 |
+| deploy-ops | `deploy-ops` | 브랜치, 커밋 SHA, 확인할 경로·문구 / 장애 증상 | 보고서 본문 → 리더가 `_workspace/03_deploy_report.md`로 저장 |
+
+## 작업 절차
+
+### 0단계: 요청 분류와 기존 작업 확인
+
+요청을 하나로 분류한다.
+
+| 분류 | 예 | 시작 단계 |
+| --- | --- | --- |
+| A. 변경 | "프로젝트 추가해줘", "About 문구 바꿔줘" | 1단계 |
+| B. 검증만 | "지금 변경 빌드 확인해줘" | 3단계 |
+| C. 배포 확인·진단만 | "배포 잘 됐어?", "변경이 안 보여" | 5단계 |
+| D. 단순 질문 | "Amplify 앱 ID가 뭐야?" | 하네스 없이 직접 답한다 |
+
+`_workspace/tasks.md`가 있으면 읽는다.
+- 같은 작업의 후속("방금 거 문구만 다시", "검증만 다시")이면 표의 상태를 이어서 해당 단계부터 한다. `site-editor` ID가 있으면 재사용한다.
+- 다른 새 작업이면 기존 `_workspace/0*_*.md`와 `tasks.md`를 `_workspace/_prev/`로 옮기고 새로 시작한다(`00_harness_analysis.md`, `99_*`는 그대로 둔다).
+
+### 1단계: 준비
+
+1. `git status`로 작업 트리가 깨끗한지, 현재 브랜치가 무엇인지 확인한다. 사용자의 미커밋 변경이 있으면 섞이지 않게 먼저 알리고 어떻게 할지 묻는다. 왜냐하면 나중에 그 변경까지 함께 커밋·배포될 수 있기 때문이다.
+2. 요청에 사실 정보(URL, 이메일, 이름)가 빠졌으면 이 단계에서 사용자에게 묻는다.
+3. `_workspace/tasks.md`를 만든다.
+
+```markdown
+# 작업 보드 — {요청 한 줄 요약}
+시작: {YYYY-MM-DD} · 브랜치: {현재 브랜치} · 작업 목록 도구: 없음(파일 보드)
+
+| ID | 작업 | 담당(역할/ID) | 의존 | 상태 | 산출물 |
+| --- | --- | --- | --- | --- | --- |
+| T1 | 편집 | site-editor / - | - | todo | _workspace/01_editor_changes.md |
+| T2 | 검증 | site-verifier / - | T1 | todo | _workspace/02_verifier_report.md |
+| T3 | 커밋·푸시 승인 | 사용자 | T2 | todo | - |
+| T4 | 배포 확인 | deploy-ops / - | T3 | todo | _workspace/03_deploy_report.md |
+```
+
+상태 값은 `todo / doing / done / blocked(사유)`. 보드는 리더만 고친다.
+
+### 2단계: 편집
+
+```
+Agent(subagent_type: "site-editor", description: "Edit site for request",
+      prompt: "요청 원문: {원문}\n사용자에게 확인한 추가 정보: {…}\n보고서는 _workspace/01_editor_changes.md에 쓴다.")
+```
+
+반환된 에이전트 ID를 T1 담당 열에 적는다. 마지막 줄이 `edit blocked`면 사유를 사용자에게 전하고 멈춘다.
+
+### 3단계: 검증 (재작업 루프 최대 2회)
+
+```
+Agent(subagent_type: "site-verifier", description: "Verify site change",
+      prompt: "요청 원문: {원문}\n편집 보고서: _workspace/01_editor_changes.md\n작업 트리의 git diff를 검증하라.")
+```
+
+1. 반환 본문을 `_workspace/02_verifier_report.md`에 그대로 저장한다.
+2. `verify PASS` → 4단계.
+3. `verify NEEDS_FIX` → `SendMessage(to: {site-editor ID}, message: "_workspace/02_verifier_report.md의 Blocking을 고쳐라. Recommended는 범위가 작으면 함께.")`. 전송이 실패하면(에이전트 소멸 등) 같은 내용으로 `site-editor`를 새로 실행한다. 수정 후 `site-verifier`를 **새로** 실행해 `02_verifier_report_r{N}.md`로 저장한다.
+4. 재작업 2회 후에도 Blocking이 남으면 멈추고, 남은 Blocking과 시도 내역을 사용자에게 보여 주고 방향을 묻는다. 같은 문제를 계속 돌리는 것보다 사람의 판단이 싸기 때문이다.
+5. `verify blocked: 환경`이면 리더가 `npm ci`를 한 번 실행하고 검증을 1회 다시 한다.
+
+### 4단계: 커밋·푸시 승인 (사용자 게이트)
+
+**매번 사용자에게 묻는다.** `main` 푸시는 곧 프로덕션 배포이고, `dev`/`test`도 누구나 볼 수 있는 공개 URL에 배포되기 때문이다. 이전 요청에서 받은 승인은 이번 변경에 적용하지 않는다.
+
+사용자에게 보여 줄 것: `git diff --stat`, 변경 요약 3줄 이내, 검증 판정과 Recommended/Suggested 요약.
+
+선택지:
+1. `dev` 미리보기에 먼저 배포 (권장: 화면 변경이 있을 때)
+2. `main`에 바로 배포 (프로덕션)
+3. PR로 올리기 → 전역 `pr` 스킬로 넘기고 5단계는 머지 후 사용자가 요청할 때 한다
+4. 커밋만 하고 푸시하지 않음 / 중단
+
+실행 규칙:
+- 커밋 메시지는 변경을 한 줄로 요약하고, 세션이 지정한 공동 작성자(Co-Authored-By) 줄로 끝낸다. 바뀐 파일만 경로를 지정해 `git add`한다(`git add -A` 금지: `_workspace/` 같은 산출물이 섞이지 않게).
+- `dev`/`test` 미리보기: 현재 브랜치에서 커밋한 뒤 `git push origin HEAD:dev`. 거부(non-fast-forward)되면 강제 푸시하지 않고 사용자에게 상황을 알리고 묻는다.
+- `main`: 현재 브랜치가 `main`이면 `git push origin main`. 다른 브랜치면 바로 밀어 넣지 말고 PR(선택지 3)을 제안한다.
+- 푸시 후 `git rev-parse HEAD`로 SHA를 얻어 T3를 `done`으로 바꾼다.
+
+### 5단계: 배포 확인
+
+```
+Agent(subagent_type: "deploy-ops", description: "Check Amplify deploy",
+      prompt: "브랜치: {branch}\n커밋: {SHA}\n확인할 경로와 문구: {route → 바뀐 문구}\n(진단 요청이면) 증상: {사용자 설명}")
+```
+
+1. 반환 본문을 `_workspace/03_deploy_report.md`에 저장한다.
+2. `DEPLOYED`이고 미리보기였다면 미리보기 URL을 사용자에게 주고 `main` 배포 여부를 **다시 묻는다**(4단계 게이트 재진입).
+3. `FAILED`이고 원인이 코드면 2단계로 돌아가 `site-editor`에게 오류 요약을 넘긴다(재작업 상한 2회는 3단계와 합산).
+4. `BUILDING`, `DEPLOYED_BUT_STALE`, 「사람이 할 조치」가 있으면 그대로 사용자에게 전한다. 리더는 콘솔 작업(캐시 비우기, 재빌드)을 대신 하지 않는다.
+
+### 6단계: 마무리
+
+사용자에게 보고한다: 바뀐 것, 검증 결과, 배포 위치(URL)와 상태, 남은 조치. `_workspace/`는 남긴다(`.gitignore` 대상). 같은 피드백이 두 번 이상 나오거나 같은 원인으로 반복 실패하면 `harness-evolve` 스킬로 회고를 제안한다.
+
+## 오류 처리
+
+| 상황 | 처리 |
+| --- | --- |
+| 서브에이전트 실패·무응답 | 1회 재실행. 다시 실패하면 단계와 함께 사용자에게 보고 |
+| hook 차단(편집 범위 밖 파일 필요) | 편집자 보고서의 「범위 밖 필요 변경」을 사용자에게 보여 주고 승인받은 뒤 리더가 직접 수정한다. 그다음 검증은 동일하게 거친다 |
+| AWS 인증 만료 | 재시도하지 않는다. 사용자에게 `! aws login` 실행을 안내 |
+| 권한 거부·사용량 한도 | 재시도하지 않는다. 어디까지 됐는지 `tasks.md`에 적고 보고 |
+| 푸시 거부 | 강제 푸시 금지. 원인(non-fast-forward 등)과 선택지를 사용자에게 |
+
+## 테스트 시나리오
+
+### 정상 흐름
+요청 "projects에 'TideLog'(설명: 조수 기록 앱, 기술: SwiftUI·WeatherKit, GitHub: https://github.com/benbytecode/tidelog, 아직 출시 전) 추가해줘"
+→ 0단계 A → T1 editor가 `projects.json`에 `liveUrl: "#"`로 추가 → T2 verifier가 `npm run build` 3 pages, `dist/projects/index.html`에 "TideLog"·"In Development" 확인, `verify PASS` → T3 사용자가 "dev 먼저" 선택 → 커밋, `git push origin HEAD:dev` → T4 deploy-ops가 dev job `SUCCEED`, `https://dev.d3398yk51xv8lb.amplifyapp.com/projects/` 200 + 문구 확인 → `DEPLOYED` → 사용자에게 main 배포 여부 재확인.
+
+### 오류 흐름 1: 동적 클래스 누락
+요청 "team.json에 새 팀원 추가, color는 code-purple" → editor가 JSON만 추가 → verifier가 `dist/_astro/*.css`에 `border-code-purple\/50`이 없음을 발견, `NEEDS_FIX: Blocking 1건` → 리더가 editor ID로 SendMessage → editor가 매핑 객체 또는 `@source inline()` 추가 → 새 verifier가 PASS.
+
+### 오류 흐름 2: 빌드 실패 배포
+`main` 푸시 후 deploy-ops가 job `FAILED`, `npm ci` 단계 실패(lock 불일치)를 보고 → 리더가 사용자에게 보고. `package-lock.json`은 편집자 범위 밖이므로 사용자 승인 후 리더가 `npm install`로 lock 갱신 → 검증 → 게이트 재진입.
+
+### 작업 목록 도구·name 없는 흐름
+`TaskCreate`, `Agent.name`이 없어도 `tasks.md`의 담당 열에 기록한 ID로 `SendMessage`하여 재작업이 진행되는지 확인한다.

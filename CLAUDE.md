@@ -24,7 +24,7 @@ Static marketing/portfolio site for BenByteCode (benbytecode.com), built with As
 
 - Tailwind is wired in through `@tailwindcss/vite` in `astro.config.mjs` and `@import "tailwindcss"` in `src/styles/global.css`.
 - **Custom theme colors live in the `@theme` block of `src/styles/global.css`** (`code-blue`, `code-green`, `code-purple`). `tailwind.config.js` is a leftover v3-style config and is **not loaded** (there is no `@config` directive), so edits there have no effect — e.g. `ben-purple` and the `mono` font family defined there are not actually available. Note `code-purple` is actually an orange (`#FC9867`).
-- `about.astro` builds class names dynamically from `team.json`'s `color` field (e.g. `` `border-${member.color}/50` ``). Tailwind generates classes by scanning source text, so interpolated class names are fragile: the current values (`code-blue`, `code-green`) do produce CSS, but after adding a new color value, run `npm run build` and grep `dist/_astro/*.css` to confirm the classes were emitted.
+- `about.astro` maps `team.json`'s `color` field to full class strings through a `colorClasses` object (`border-<c>/50`, `text-<c>`, `hover:text-<c>`); unknown values silently fall back to `code-blue`. Tailwind only emits classes whose full names appear literally in source, so never build class names by interpolation (e.g. `` `border-${color}/50` `` — this previously left `border-code-green/50` out of the CSS). When adding a new `color` value to `team.json`, add its entry to `colorClasses` too, then run `npm run build` and grep `dist/_astro/*.css` to confirm the classes were emitted.
 - Site is dark-only (`class="dark"` on `<html>`, `bg-gray-900` body). Section headings use the `<Name />` JSX-tag motif (`&lt;` … `/&gt;` in `text-code-blue`).
 
 ## Deployment
@@ -40,3 +40,15 @@ Pushing to `main` deploys to production automatically. Treat every push to `main
 
 - `README.md` is the unmodified Astro starter template and its file tree is out of date (references `Navbar.astro`, `vite.config.js`, which don't exist).
 - Static assets are served from `public/` (logo and favicon under `public/images/`).
+
+## 하네스: 사이트 운영 (변경·검증·배포)
+
+**목표:** 사이트 변경을 편집자/검증자 분리와 사용자 승인 게이트를 거쳐 안전하게 Amplify(dev/test 미리보기, main 프로덕션)에 배포하고 확인한다.
+
+**트리거:** 사이트 콘텐츠·페이지·스타일 변경, 빌드 확인, 배포·배포 확인, 배포 장애 진단 요청 시 `site-orchestrator` 스킬을 사용하라. 단순 질문은 직접 응답 가능.
+
+**변경 이력:**
+| 날짜 | 변경 내용 | 대상 | 사유 |
+| --- | --- | --- | --- |
+| 2026-12-06 | 초기 구성 | 전체 | - |
+| 2026-12-06 | 동적 클래스 절을 colorClasses 매핑 기준으로 갱신, verifier에 grep 허용 | site-content-update, site-build-check, verifier hook | about.astro 테두리 버그 수정 반영, Grep 도구 없는 런타임 대응 |

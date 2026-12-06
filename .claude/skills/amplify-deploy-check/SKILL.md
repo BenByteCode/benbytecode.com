@@ -1,0 +1,68 @@
+---
+name: amplify-deploy-check
+description: "benbytecode.com 배포 확인·장애 진단 절차(읽기 전용). 푸시 후 Amplify job 추적, dev/test 미리보기·프로덕션 응답·헤더·리다이렉트 확인, '빌드 실패', '변경이 안 보임', 'apex 리다이렉트 이상' 진단 시 사용한다. 빌드 전 검증(site-build-check)이나 Amplify 일반 설정·신규 구축(aws-amplify)에는 쓰지 않는다."
+---
+
+# 배포 확인·진단 절차
+
+구성 원문은 `docs/deployment.md`에 있다. 이 스킬은 **확인 순서, 명령, 판정 기준**만 담는다. 모든 단계는 읽기 전용이다.
+
+## 고정 값
+
+| 항목 | 값 |
+| --- | --- |
+| Amplify 앱 / 리전 | `d3398yk51xv8lb` / `us-east-2` |
+| 연결 브랜치 | `main`(프로덕션), `dev`, `test`(공개 미리보기) |
+| 미리보기 URL | `https://<branch>.d3398yk51xv8lb.amplifyapp.com` |
+| 프로덕션 URL | `https://www.benbytecode.com` (apex는 Cloudflare가 301로 www에 보냄) |
+| 라우트 | `/`, `/projects/`, `/about/` (끝 `/` 없는 경로는 Amplify가 한 번 더 리다이렉트) |
+
+## 1. 커밋 → job 찾기
+
+AWS MCP `run_script`를 먼저 쓴다(Get/List/Describe만 허용):
+
+```python
+r = await call_boto3(service_name="amplify", operation_name="ListJobs", region_name="us-east-2",
+                     params={"appId": "d3398yk51xv8lb", "branchName": "main", "maxResults": 5})
+result = [{"id": j["jobId"], "status": j["status"], "commit": j["commitId"][:7],
+           "msg": j.get("commitMessage", "")[:60], "start": str(j.get("startTime"))} for j in r["jobSummaries"]]
+result
+```
+
+MCP가 없으면 CLI: `aws amplify list-jobs --region us-east-2 --app-id d3398yk51xv8lb --branch-name main --max-items 5`
+
+- 전달받은 SHA와 `commitId`가 같은 job을 찾는다.
+- 없으면: `git ls-remote origin <branch>`로 원격 HEAD가 그 SHA인지 확인한다. 원격에 없으면 푸시가 안 된 것이고, 원격에 있는데 job이 없으면 브랜치 연결이나 자동 빌드 설정 문제다(`GetBranch`의 `enableAutoBuild`).
+
+## 2. job 상태 대기
+
+- `PENDING`/`PROVISIONING`/`RUNNING`: 약 60초 간격으로 다시 조회한다. **최대 10회**(이 사이트는 보통 2~4분이면 끝난다). 상한에 닿으면 `BUILDING`으로 보고하고 멈춘다. 무한 대기는 리더와 사용자를 붙잡아 두기 때문이다.
+- `FAILED`: `GetJob`(`jobId`)으로 단계(steps)별 상태와 `logUrl` 유무를 확인한다. 로그 URL은 서명된 임시 URL이니 보고서에 붙이지 말고 "콘솔 → 앱 → 브랜치 → 빌드 #N"으로 안내한다. 흔한 원인: `npm ci` 실패(lock 불일치), Astro 빌드 오류 → 로컬 `npm run build` 재현을 「사람이 할 조치」로 적는다.
+- `SUCCEED`: 3단계로 간다.
+
+## 3. 응답 확인
+
+| 대상 | 명령 | 기대 |
+| --- | --- | --- |
+| 바뀐 페이지 | `curl -s -o /dev/null -w "%{http_code}\n" <URL>/<route>/` | `200` |
+| 변경 반영 | `curl -s -H "Cache-Control: no-cache" <URL>/<route>/` 출력에서 바뀐 문구 Grep (파이프 금지이므로 출력 자체를 읽는다) | 문구 있음 |
+| 프로덕션 엣지 | `curl -sI https://www.benbytecode.com/` | `server: cloudflare`, `via:`에 `CloudFront` |
+| apex 리다이렉트 (main만) | `curl -s -o /dev/null -w "%{http_code} -> %{redirect_url}\n" https://benbytecode.com/about/` | `301 -> https://www.benbytecode.com/about/` |
+| 전 라우트 (main만) | `/`, `/projects/`, `/about/` 각각 200 | 모두 200 |
+
+판정:
+- job `SUCCEED` + 응답 기대값 충족 → `DEPLOYED`
+- job `SUCCEED`인데 문구가 옛 것 → `DEPLOYED_BUT_STALE`. `cf-cache-status`, `age`, `x-cache` 헤더를 증거로 적고 「사람이 할 조치」에 "Cloudflare 대시보드 → Caching → Configuration → Purge Cache(URL 지정)"를 적는다.
+- job `FAILED` → `FAILED`
+
+## 4. 증상별 진단 (요청이 장애 진단일 때)
+
+| 증상 | 먼저 볼 것 | 다음 |
+| --- | --- | --- |
+| 푸시했는데 빌드 없음 | 1단계 job 목록, `git ls-remote` | 브랜치가 `main/dev/test`가 아니면 정상 동작(연결 안 됨) |
+| 빌드 실패 | `GetJob` 단계 상태 | lock 불일치면 `package-lock.json` 커밋 여부 |
+| 변경이 안 보임 | job 상태 → 캐시 헤더 | 3단계 `DEPLOYED_BUT_STALE` 처리 |
+| apex가 www로 안 감 | apex `curl -sI`의 `server`, `location` | `server: cloudflare`가 아니면 DNS가 Proxied가 아님. 맞으면 Redirect Rule `apex to www` 확인을 사람에게 요청 |
+| 하위 페이지가 홈으로 보임 | `GetApp`의 `customRules` | `/<*>` → `/index.html` 규칙이 있으면 원인. 콘솔에서 삭제를 사람에게 요청 |
+
+리다이렉트를 `amplify.yml`에 넣자는 결론은 내지 않는다. 빌드 스펙에 그런 키가 없어 무시되기 때문이다. 리다이렉트는 Cloudflare Redirect Rules 또는 Amplify 콘솔 Rewrites and redirects 중 **한 곳**에만 둔다.
