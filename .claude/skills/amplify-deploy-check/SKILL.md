@@ -36,7 +36,7 @@ MCP가 없으면 CLI: `aws amplify list-jobs --region us-east-2 --app-id d3398yk
 
 ## 2. job 상태 대기
 
-- `PENDING`/`PROVISIONING`/`RUNNING`: 약 60초 간격으로 다시 조회한다. **최대 10회**(이 사이트는 보통 2~4분이면 끝난다). 상한에 닿으면 `BUILDING`으로 보고하고 멈춘다. 무한 대기는 리더와 사용자를 붙잡아 두기 때문이다.
+- `PENDING`/`PROVISIONING`/`RUNNING`: **`run_script` 한 번에 조회 한 번만** 하고(`GetJob` 또는 `ListJobs`), 스크립트 안에서 `sleep`·반복문으로 기다리지 않는다. `run_script`에는 실행 시간 제한이 있어서, 안에서 기다리면 결과 대신 백그라운드 작업으로 넘어가 상태를 받지 못한다. 기다리는 동안 3단계의 응답 확인(`curl`)처럼 다른 확인을 먼저 하고 다시 조회한다. 재조회는 **최대 10회**(이 사이트는 보통 1~3분이면 끝난다). 상한에 닿으면 `BUILDING`으로 보고하고 멈춘다. 무한 대기는 리더와 사용자를 붙잡아 두기 때문이다.
 - `FAILED`: `GetJob`(`jobId`)으로 단계(steps)별 상태와 `logUrl` 유무를 확인한다. 로그 URL은 서명된 임시 URL이니 보고서에 붙이지 말고 "콘솔 → 앱 → 브랜치 → 빌드 #N"으로 안내한다. 흔한 원인: `npm ci` 실패(lock 불일치), Astro 빌드 오류 → 로컬 `npm run build` 재현을 「사람이 할 조치」로 적는다.
 - `SUCCEED`: 3단계로 간다.
 

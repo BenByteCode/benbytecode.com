@@ -34,5 +34,5 @@ if prog == "git" and args and args[0] in ("status", "diff", "log"):
     if any(a.startswith(("--output", "--ext-diff", "--textconv")) for a in args):
         deny("git output/external-diff options are not allowed")
     sys.exit(0)
-deny("allowed: npm run build, grep, ls, git status/diff/log")
+deny("allowed: npm run build, grep, ls, git status/diff/log. Commands already run from the repo root: drop git -C, npm --prefix and cd.")
 ' || exit 2
