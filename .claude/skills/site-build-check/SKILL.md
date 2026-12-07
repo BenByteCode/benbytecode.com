@@ -46,7 +46,7 @@ npm run build
 | 6 | `src/pages/*.astro` 추가 | `Layout`으로 감쌌고 `<main class="flex-grow ...">`가 있다. 내비 노출이 의도면 `Header.astro`의 `links`에 있다 | 레이아웃 누락 Blocking, 내비 누락 Recommended |
 | 7 | `amplify.yml` | 리다이렉트/rewrite 키가 없다. `/<*>` → `/index.html` 규칙이 어디에도 없다 | Blocking (조용히 무시되거나 사이트가 깨짐) |
 | 8 | `package.json` | `package-lock.json`도 같이 바뀌었다 | Blocking (Amplify `npm ci` 실패) |
-| 9 | `public/` 자산 참조 | 참조 경로의 파일이 `dist/`에 복사되어 있다 | Blocking |
+| 9 | `public/` 자산 추가·참조 | 참조 경로의 파일이 `dist/`에 복사되어 있다. 새 이미지는 `file <경로>`로 형식과 픽셀 크기가 용도(파비콘 32x32, apple-touch-icon 180x180 등)와 맞는지 본다. 지운 자산을 가리키는 참조가 `dist/`에 남지 않았다 | Blocking |
 | 10 | 연락처·외부 링크 | 요청 원문의 값과 글자 단위로 같다 | Blocking |
 | 11 | 접근성·일관성 | 이미지 `alt`, 외부 링크 `rel="noopener noreferrer"`, `<Name />` 제목 모티프 | Recommended/Suggested |
 
