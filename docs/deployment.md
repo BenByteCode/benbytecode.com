@@ -57,10 +57,12 @@ Cloudflare (DNS + 프록시)
 | `main` | 프로덕션 | 켜짐 | `https://www.benbytecode.com` |
 | `dev` | 미리보기 | 켜짐 | `https://dev.d3398yk51xv8lb.amplifyapp.com` |
 | `test` | 미리보기 | 켜짐 | `https://test.d3398yk51xv8lb.amplifyapp.com` |
+| `pr-<번호>` | PR 미리보기 | PR을 열면 자동 | `https://pr-<번호>.d3398yk51xv8lb.amplifyapp.com` |
 
 - `dev`와 `test`도 푸시하면 각자의 `amplifyapp.com` 주소로 자동 배포돼요. 프로덕션 도메인에는 영향이 없어서, 바뀐 내용을 미리 확인할 때 쓸 수 있어요.
 - 미리보기 주소에는 비밀번호(Basic Auth)가 없어요. 주소를 아는 사람은 누구나 볼 수 있어요.
-- 위 세 개 외의 브랜치는 Amplify에 연결되어 있지 않아서, 푸시해도 배포되지 않아요.
+- `main` 대상 PR을 열면 Amplify가 `pr-<번호>` 브랜치를 만들어 미리보기로 배포하고, PR을 닫으면 지워요(2026-12-06에 켬). PR 미리보기는 앱당 브랜치 할당량(50개)을 쓰므로 다 쓴 PR은 닫아 주세요.
+- 그 밖의 브랜치는 Amplify에 연결되어 있지 않아서, 푸시만 해서는 배포되지 않아요.
 
 ### 빌드 스펙 (`amplify.yml`)
 
@@ -185,7 +187,7 @@ curl -s -o /dev/null -w "%{http_code} -> %{redirect_url}\n" https://benbytecode.
 | CDN이 두 겹 | 방문자 → Cloudflare(프록시) → Amplify CloudFront 순서로 거쳐요. Cloudflare는 HTML을 캐시하지 않아서(`cf-cache-status: DYNAMIC`) 실제로는 DNS와 apex → www 리다이렉트만 하고 있어요. 반대로 "변경이 안 보임" 문제가 생기면 캐시를 두 곳에서 봐야 해요. |
 | 관리할 곳이 둘 | 리다이렉트를 어디에 둘지(Cloudflare 또는 Amplify 콘솔) 매번 정해야 하고, 대시보드도 두 개예요. Amplify 쪽 apex 도메인은 `verified: false`로 남아 있어요. |
 | 비용 | Amplify가 만든 WAF Web ACL이 연결되어 있어요(`ASSOCIATION_SUCCESS`). AWS WAF는 보통 Web ACL과 규칙 수에 따라 월 요금이 붙어요. **실제 금액은 아직 확인하지 않았어요.** 앞단에 Cloudflare가 있으니 꼭 필요한지 따져 볼 만해요. |
-| PR 미리보기 꺼짐 | `main` 브랜치의 PR 웹 미리보기(`enablePullRequestPreview`)가 꺼져 있어요. 이제 기능 브랜치 → PR 흐름을 기본으로 쓰므로, PR마다 미리보기가 없는 점이 아쉬워요. |
+| ~~PR 미리보기 꺼짐~~ | 2026-12-06에 `main`의 PR 웹 미리보기를 켜서 해결했어요. |
 
 **결론:** 잘못된 선택은 아니에요. 잘 동작하고 있고, 나중에 AWS 백엔드를 붙일 여지도 있어요. 다만 지금 사이트 규모에서는 같은 일을 하는 계층이 겹쳐서, 필요 이상으로 복잡하고 비용이 나갈 수 있어요.
 
@@ -203,7 +205,7 @@ curl -s -o /dev/null -w "%{http_code} -> %{redirect_url}\n" https://benbytecode.
 **1단계: 지금 할 일 (현 구성 유지, 콘솔에서 작업)**
 
 1. **AWS 실제 비용 확인.** Billing → Cost Explorer에서 Amplify와 WAF의 최근 3개월 비용을 봐요. 2단계를 판단할 가장 중요한 근거예요.
-2. **Amplify PR 웹 미리보기 켜기.** Amplify 콘솔에서 앱을 열고 미리보기(Previews) 설정에서 `main` 브랜치를 대상으로 켜요. GitHub 앱 설치를 요청할 수 있어요. 리포가 public이지만 이 앱은 IAM 서비스 역할이 없는 정적 앱(`WEB`)이라 켤 수 있어요. 미리보기는 브랜치 할당량(앱당 50개)을 쓰므로 PR을 닫아 주세요.
+2. ✅ **Amplify PR 웹 미리보기 켜기.** (2026-12-06 완료) Amplify 콘솔에서 앱을 열고 미리보기(Previews) 설정에서 `main` 브랜치를 대상으로 켜요. GitHub 앱 설치를 요청할 수 있어요. 리포가 public이지만 이 앱은 IAM 서비스 역할이 없는 정적 앱(`WEB`)이라 켤 수 있어요. 미리보기는 브랜치 할당량(앱당 50개)을 쓰므로 PR을 닫아 주세요.
 3. **WAF 필요성 검토.** 1에서 비용이 의미 있게 나오면, Cloudflare가 앞단에서 보호하고 있으니 Amplify WAF를 계속 둘지 정해요.
 
 **2단계: 조건이 맞으면 Cloudflare 단일 구성으로 이전**

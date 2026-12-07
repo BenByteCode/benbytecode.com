@@ -1,6 +1,6 @@
 ---
 name: site-orchestrator
-description: "benbytecode.com 사이트 변경·배포를 조율한다. 프로젝트·팀원·문구 추가/수정, 페이지·스타일 변경, 빌드 확인, 사이트 변경의 기능 브랜치 PR·dev/test 미리보기, 머지 후 배포 확인, '배포 안 됨/빌드 실패/변경이 안 보임' 진단 요청에 사용한다. 다시 실행, 수정, 보완, 검증만 다시, 배포 확인만 다시 같은 후속 요청에도 사용한다. 이미 있는 변경으로 PR만 열 때는 pr 스킬, 단순 질문은 직접 답한다."
+description: "benbytecode.com 사이트 변경·배포를 조율한다. 프로젝트·팀원·문구 추가/수정, 페이지·스타일 변경, 빌드 확인, 사이트 변경의 기능 브랜치 PR·PR 미리보기, 머지 후 배포 확인, '배포 안 됨/빌드 실패/변경이 안 보임' 진단 요청에 사용한다. 다시 실행, 수정, 보완, 검증만 다시, 배포 확인만 다시 같은 후속 요청에도 사용한다. 이미 있는 변경으로 PR만 열 때는 pr 스킬, 단순 질문은 직접 답한다."
 ---
 
 # benbytecode.com 오케스트레이터
@@ -92,21 +92,22 @@ Agent(subagent_type: "site-verifier", description: "Verify site change",
 사용자에게 보여 줄 것: `git diff --stat`, 변경 요약 3줄 이내, 검증 판정과 Recommended/Suggested 요약.
 
 선택지:
-1. PR 열기 (기본)
-2. PR 열기 + `dev` 미리보기에도 배포 (화면 변경이 있을 때 권장. `dev` 주소는 누구나 볼 수 있는 공개 URL이다)
-3. 커밋만 하고 푸시하지 않음 / 중단
+1. PR 열기 (기본). PR을 열면 Amplify가 `pr-<번호>` 미리보기를 자동으로 빌드하므로, 화면 변경도 따로 배포하지 않고 PR 미리보기로 확인한다.
+2. 커밋만 하고 푸시하지 않음 / 중단
+
+`dev`/`test` 푸시는 선택지에 넣지 않는다. PR 미리보기가 같은 역할을 하고, `dev`/`test`는 여러 작업이 덮어쓰는 공유 주소라서다. 사용자가 고정 주소가 필요하다며 요청할 때만 한다.
 
 `main` 직접 푸시는 선택지에 넣지 않는다. 사용자가 **그 요청 안에서** "main에 바로 올려줘"처럼 명시했을 때만 하고, 그때도 푸시 직전에 한 번 더 확인한다.
 
 실행 규칙:
 - 커밋: 기능 브랜치에서, 바뀐 파일만 경로를 지정해 `git add`한다(`git add -A` 금지: `_workspace/` 같은 산출물이 섞이지 않게). 메시지는 변경을 한 줄로 요약하고 세션이 지정한 공동 작성자(Co-Authored-By) 줄로 끝낸다.
 - PR: 전역 `pr` 스킬로 브랜치를 푸시하고 `gh pr create --fill`로 연다. 본문 끝에 세션이 지정한 PR 꼬리말을 붙인다. PR URL을 보드 머리글과 T3에 적는다.
-- `dev` 미리보기: `git push origin HEAD:dev`. 거부(non-fast-forward)되면 강제 푸시하지 않고 사용자에게 알리고 묻는다.
+- `dev` 미리보기(요청 시에만): `git push origin HEAD:dev`. 거부(non-fast-forward)되면 강제 푸시하지 않고 사용자에게 알리고 묻는다.
 - 푸시 후 `git rev-parse HEAD`로 SHA를 얻어 T3를 `done`으로 바꾼다.
 
 ### 5단계: 배포 확인
 
-언제: (a) 4단계에서 `dev` 미리보기에 푸시한 직후, (b) 사용자가 PR을 머지했다고 알리며 확인을 요청했을 때("머지했어, 배포 확인해줘"). (b)에서는 `git fetch origin` 후 `git rev-parse origin/main`을 커밋으로 쓴다(머지 커밋이라 기능 브랜치 SHA와 다르다).
+언제: (a) 4단계에서 PR을 연 직후 — 브랜치 `pr-<PR 번호>`, 커밋은 기능 브랜치 HEAD. PR에 수정 커밋을 푸시했을 때도 같다. 요청으로 `dev`에 푸시했다면 브랜치 `dev`. (b) 사용자가 PR을 머지했다고 알리며 확인을 요청했을 때("머지했어, 배포 확인해줘"). (b)에서는 `git fetch origin` 후 `git rev-parse origin/main`을 커밋으로 쓴다(머지 커밋이라 기능 브랜치 SHA와 다르다).
 
 ```
 Agent(subagent_type: "deploy-ops", description: "Check Amplify deploy",
@@ -136,7 +137,7 @@ Agent(subagent_type: "deploy-ops", description: "Check Amplify deploy",
 
 ### 정상 흐름
 요청 "projects에 'TideLog'(설명: 조수 기록 앱, 기술: SwiftUI·WeatherKit, GitHub: https://github.com/benbytecode/tidelog, 아직 출시 전) 추가해줘"
-→ 0단계 A → 1단계 `feature/add-tidelog` 생성 → T1 editor가 `projects.json`에 `liveUrl: "#"`로 추가 → T2 verifier가 `npm run build` 3 pages, `dist/projects/index.html`에 "TideLog"·"In Development" 확인, `verify PASS` → T3 사용자가 "PR + dev 미리보기" 선택 → 기능 브랜치에 커밋, `pr` 스킬로 PR 생성, `git push origin HEAD:dev` → T4 deploy-ops가 dev job `SUCCEED`, `https://dev.d3398yk51xv8lb.amplifyapp.com/projects/` 200 + 문구 확인 → `DEPLOYED` → 미리보기·PR URL 전달. 사용자가 머지 후 "배포 확인해줘" → `origin/main` SHA로 deploy-ops 재실행 → `03_deploy_report_main.md`.
+→ 0단계 A → 1단계 `feature/add-tidelog` 생성 → T1 editor가 `projects.json`에 `liveUrl: "#"`로 추가 → T2 verifier가 `npm run build` 3 pages, `dist/projects/index.html`에 "TideLog"·"In Development" 확인, `verify PASS` → T3 사용자가 "PR 열기" 선택 → 기능 브랜치에 커밋, `pr` 스킬로 PR #N 생성 → T4 deploy-ops가 `pr-N` job `SUCCEED`, `https://pr-N.d3398yk51xv8lb.amplifyapp.com/projects/` 200 + 문구 확인 → `DEPLOYED` → 미리보기·PR URL 전달. 사용자가 머지 후 "배포 확인해줘" → `origin/main` SHA로 deploy-ops 재실행 → `03_deploy_report_main.md`.
 
 ### 오류 흐름 1: 동적 클래스 누락
 요청 "team.json에 새 팀원 추가, color는 code-purple" → editor가 JSON만 추가 → verifier가 `dist/_astro/*.css`에 `border-code-purple\/50`이 없음을 발견, `NEEDS_FIX: Blocking 1건` → 리더가 editor ID로 SendMessage → editor가 매핑 객체 또는 `@source inline()` 추가 → 새 verifier가 PASS.
