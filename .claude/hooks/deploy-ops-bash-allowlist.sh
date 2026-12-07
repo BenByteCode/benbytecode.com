@@ -5,7 +5,7 @@
 #   - dig against this site's domains
 #   - read-only `aws amplify get-*/list-*` for app d3398yk51xv8lb (fallback when the AWS MCP is unavailable)
 #   - git log/status/rev-parse/ls-remote to map commits to builds
-#   - sleep N (N <= 30) on its own, to pace re-checks of a running build
+#   - sleep N (N <= 20) on its own, to pace re-checks of a running build (the Claude Code runtime itself blocks longer standalone sleeps)
 #   - gh pr checks <number>: read-only Amplify preview status when AWS is unavailable
 # Chaining, pipes and redirection are rejected. Fails closed.
 python3 -c '
@@ -65,9 +65,9 @@ if prog == "gh":
     deny("only `gh pr checks <number>` is allowed")
 
 if prog == "sleep":
-    if len(argv) == 2 and re.fullmatch(r"[0-9]+", argv[1]) and 1 <= int(argv[1]) <= 30:
+    if len(argv) == 2 and re.fullmatch(r"[0-9]+", argv[1]) and 1 <= int(argv[1]) <= 20:
         sys.exit(0)
-    deny("sleep is allowed only as `sleep N` with N between 1 and 30")
+    deny("sleep is allowed only as `sleep N` with N between 1 and 20")
 
 if prog == "dig":
     if all(re.fullmatch(r"\+\w+|A|AAAA|CNAME|NS|TXT|((www\.)?benbytecode\.com)", a) for a in argv[1:]):
@@ -86,5 +86,5 @@ if prog == "git":
         sys.exit(0)
     deny("only git log/status/rev-parse/ls-remote/branch are allowed. Commands already run from the repo root: drop git -C, npm --prefix and cd.")
 
-deny("command not in allowlist (curl, dig, aws amplify get-*/list-*, git log/status/rev-parse/ls-remote, gh pr checks <n>, sleep <=30). Commands already run from the repo root: drop git -C, npm --prefix and cd.")
+deny("command not in allowlist (curl, dig, aws amplify get-*/list-*, git log/status/rev-parse/ls-remote, gh pr checks <n>, sleep <=20). Commands already run from the repo root: drop git -C, npm --prefix and cd.")
 ' || exit 2

@@ -38,7 +38,7 @@ MCP가 없으면 CLI: `aws amplify list-jobs --region us-east-2 --app-id d3398yk
 
 ## 2. job 상태 대기
 
-- `PENDING`/`PROVISIONING`/`RUNNING`: **`run_script` 한 번에 조회 한 번만** 하고(`GetJob` 또는 `ListJobs`), 스크립트 안에서 `sleep`·반복문으로 기다리지 않는다. `run_script`에는 실행 시간 제한이 있어서, 안에서 기다리면 결과 대신 백그라운드 작업으로 넘어가 상태를 받지 못한다. 다시 조회하기 전에 `sleep 20`을 **단독 명령으로** 실행해 간격을 둔다(hook은 30초 이하만 허용). 상한은 횟수가 아니라 **첫 조회부터 5분**이다. 이 사이트의 빌드는 보통 1~2분이라 5분이면 충분하고, 횟수 상한은 간격이 짧으면 빌드가 끝나기 전에 소진되기 때문이다(PR #4 머지 확인이 빌드 종료 4초 전에 멈췄다). 상한에 닿으면 `BUILDING`으로 보고하고 멈춘다. 무한 대기는 리더와 사용자를 붙잡아 두기 때문이다.
+- `PENDING`/`PROVISIONING`/`RUNNING`: **`run_script` 한 번에 조회 한 번만** 하고(`GetJob` 또는 `ListJobs`), 스크립트 안에서 `sleep`·반복문으로 기다리지 않는다. `run_script`에는 실행 시간 제한이 있어서, 안에서 기다리면 결과 대신 백그라운드 작업으로 넘어가 상태를 받지 못한다. 다시 조회하기 전에 `sleep 20`을 **단독 명령으로** 실행해 간격을 둔다. 20초보다 길게 잡지 않는다: hook은 20초까지 허용하고, Claude Code 런타임도 `sleep 30` 같은 긴 대기를 막는다. 상한은 **`sleep 20` 15번(약 5분)**이다. 이 에이전트는 현재 시각을 잴 수 없어서(`date` 불가) 시간 상한을 간격 × 횟수로 센다. 이 사이트의 빌드는 보통 1~2분이라 5분이면 충분하다. 간격 없이 횟수만 세면 빌드가 끝나기 전에 상한이 소진된다(PR #4 머지 확인이 빌드 종료 4초 전에 멈췄다). 상한에 닿으면 `BUILDING`으로 보고하고 멈춘다. 무한 대기는 리더와 사용자를 붙잡아 두기 때문이다.
 - job이 `SUCCEED`가 되기 전의 응답은 증거로 쓰지 않는다. PR 미리보기는 첫 빌드가 끝나기 전에 Amplify 기본 "Welcome" 페이지를 200으로 보내고, 프로덕션은 이전 배포본을 보내기 때문이다.
 - `FAILED`: `GetJob`(`jobId`)으로 단계(steps)별 상태와 `logUrl` 유무를 확인한다. 로그 URL은 서명된 임시 URL이니 보고서에 붙이지 말고 "콘솔 → 앱 → 브랜치 → 빌드 #N"으로 안내한다. 흔한 원인: `npm ci` 실패(lock 불일치), Astro 빌드 오류 → 로컬 `npm run build` 재현을 「사람이 할 조치」로 적는다.
 - `SUCCEED`: 3단계로 간다.
@@ -64,7 +64,7 @@ AWS MCP 도구가 없으면(`Unknown tool`) CLI로 바꾼다. CLI도 인증 오�
 
 | 대상 | job 상태 대신 볼 것 | 판정 |
 | --- | --- | --- |
-| PR 미리보기 `pr-<번호>` | `gh pr checks <번호>`의 `AWS Amplify Console Web Preview` 행: `pending`이면 `sleep 20` 뒤 다시(상한 5분), `pass`/`fail` | `pass` + 3단계 응답 기대값 충족 → `DEPLOYED`, `fail` → `FAILED`(원인은 콘솔 확인을 사람에게) |
+| PR 미리보기 `pr-<번호>` | `gh pr checks <번호>`의 `AWS Amplify Console Web Preview` 행: `pending`이면 `sleep 20` 뒤 다시(2단계와 같은 상한), `pass`/`fail` | `pass` + 3단계 응답 기대값 충족 → `DEPLOYED`, `fail` → `FAILED`(원인은 콘솔 확인을 사람에게) |
 | `main` 프로덕션 | GitHub 체크가 없다. 3단계 응답의 `last-modified`가 머지 시각 이후이고 바뀐 문구가 보이는지 | 둘 다 맞으면 `DEPLOYED`, 아니면 `BUILDING` |
 
 어느 경우든 보고서 「확인한 증거」에 "AWS 미사용: {대체 근거}"를 적고, 「사람이 할 조치」에 `aws login` 후 재확인 가능하다고 적는다.
