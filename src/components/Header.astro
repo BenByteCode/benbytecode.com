@@ -22,14 +22,21 @@ const isActive = (href: string) => {
   <nav class="container mx-auto px-6 py-4">
     <div class="flex justify-between items-center text-gray-300">
       
-      <!-- Logo Replacement: Using the BenByteCode-Logo.jpg image -->
-      <a href="/" class="text-2xl font-bold text-code-blue hover:text-code-green transition-colors flex items-center space-x-3">
-        <img 
-          src="/images/BenByteCode-Logo.png" 
-          alt="BenByteCode Logo" 
-          class="h-8 w-auto rounded-md" 
+      <!-- Logo lockup: {B mark + "BenByteCode" wordmark + tagline (md and up) -->
+      <a href="/" aria-label="BenByteCode" class="flex items-center space-x-3 hover:opacity-80 transition-opacity">
+        <img
+          src="/images/logo-mark.svg"
+          alt=""
+          width="348"
+          height="364"
+          class="h-9 w-auto"
         />
-        <span class="hidden sm:inline">BenByteCode</span>
+        <span class="hidden sm:flex flex-col leading-tight">
+          <span class="text-2xl font-bold">
+            <span class="text-gray-100">Ben</span><span class="text-code-blue">Byte</span><span class="text-gray-100">Code</span>
+          </span>
+          <span class="hidden md:block font-mono text-xs text-gray-400">// Benjamin Bites Codes</span>
+        </span>
       </a>
 
       <!-- Desktop Navigation -->
