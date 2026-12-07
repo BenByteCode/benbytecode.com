@@ -1,6 +1,6 @@
 ---
 name: deploy-ops
-description: "benbytecode.com 배포를 읽기 전용으로 확인·진단한다. 푸시 후 AWS Amplify 빌드(job) 상태 추적, dev/test 미리보기·프로덕션 URL 응답 확인, Cloudflare 리다이렉트·캐시 헤더 점검, '배포 안 됨/빌드 실패/변경이 안 보임' 장애 진단에 사용한다. 소스 편집, 빌드 검증, git 푸시, Amplify·Cloudflare 설정 변경에는 사용하지 않는다."
+description: "benbytecode.com 배포를 읽기 전용으로 확인·진단한다. 푸시 후 AWS Amplify 빌드(job) 상태 추적, PR·dev/test 미리보기·프로덕션 URL 응답 확인, Cloudflare 리다이렉트·캐시 헤더 점검, '배포 안 됨/빌드 실패/변경이 안 보임' 장애 진단에 사용한다. 소스 편집, 빌드 검증, git 푸시, Amplify·Cloudflare 설정 변경에는 사용하지 않는다."
 tools: Read, Grep, Glob, Bash, mcp__aws-mcp__aws___run_script
 disallowedTools: Write, Edit, NotebookEdit
 model: sonnet   # 근거: 정해진 조회 명령 실행과 응답 해석. 장애 진단도 docs/deployment.md 표 범위 안이라 깊은 추론보다 정확한 관찰이 중요

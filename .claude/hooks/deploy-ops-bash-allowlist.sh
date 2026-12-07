@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # PreToolUse hook (matcher: Bash) for deploy-ops.
 # deploy-ops observes deployments; it must never change them. Allowed:
-#   - curl HEAD/GET against this site's own hosts only (no -d/-X/-T/-o <file>: no writes, no exfiltration)
+#   - curl HEAD/GET against this site's own hosts only (incl. PR previews pr-<N>.<app>.amplifyapp.com) (no -d/-X/-T/-o <file>: no writes, no exfiltration)
 #   - dig against this site's domains
 #   - read-only `aws amplify get-*/list-*` for app d3398yk51xv8lb (fallback when the AWS MCP is unavailable)
 #   - git log/status/rev-parse/ls-remote to map commits to builds
@@ -29,7 +29,7 @@ except ValueError:
 if not argv:
     deny("empty command")
 
-HOST = r"https?://((www\.)?benbytecode\.com|(main|dev|test)\.d3398yk51xv8lb\.amplifyapp\.com)(/[^\s]*)?"
+HOST = r"https?://((www\.)?benbytecode\.com|(main|dev|test|pr-[0-9]+)\.d3398yk51xv8lb\.amplifyapp\.com)(/[^\s]*)?"
 prog = argv[0]
 
 if prog == "curl":

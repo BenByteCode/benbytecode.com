@@ -1,6 +1,6 @@
 ---
 name: amplify-deploy-check
-description: "benbytecode.com 배포 확인·장애 진단 절차(읽기 전용). 푸시 후 Amplify job 추적, dev/test 미리보기·프로덕션 응답·헤더·리다이렉트 확인, '빌드 실패', '변경이 안 보임', 'apex 리다이렉트 이상' 진단 시 사용한다. 빌드 전 검증(site-build-check)이나 Amplify 일반 설정·신규 구축(aws-amplify)에는 쓰지 않는다."
+description: "benbytecode.com 배포 확인·장애 진단 절차(읽기 전용). 푸시 후 Amplify job 추적, PR·dev/test 미리보기·프로덕션 응답·헤더·리다이렉트 확인, '빌드 실패', '변경이 안 보임', 'apex 리다이렉트 이상' 진단 시 사용한다. 빌드 전 검증(site-build-check)이나 Amplify 일반 설정·신규 구축(aws-amplify)에는 쓰지 않는다."
 ---
 
 # 배포 확인·진단 절차
@@ -13,7 +13,8 @@ description: "benbytecode.com 배포 확인·장애 진단 절차(읽기 전용)
 | --- | --- |
 | Amplify 앱 / 리전 | `d3398yk51xv8lb` / `us-east-2` |
 | 연결 브랜치 | `main`(프로덕션), `dev`, `test`(공개 미리보기) |
-| 미리보기 URL | `https://<branch>.d3398yk51xv8lb.amplifyapp.com` |
+| PR 미리보기 | `main` 대상 PR마다 Amplify 브랜치 `pr-<PR 번호>`가 생기고 PR을 닫으면 삭제된다 |
+| 미리보기 URL | `https://<branch>.d3398yk51xv8lb.amplifyapp.com` (PR은 `https://pr-<번호>.d3398yk51xv8lb.amplifyapp.com`) |
 | 프로덕션 URL | `https://www.benbytecode.com` (apex는 Cloudflare가 301로 www에 보냄) |
 | 라우트 | `/`, `/projects/`, `/about/` (끝 `/` 없는 경로는 Amplify가 한 번 더 리다이렉트) |
 
@@ -32,6 +33,7 @@ result
 MCP가 없으면 CLI: `aws amplify list-jobs --region us-east-2 --app-id d3398yk51xv8lb --branch-name main --max-items 5`
 
 - 전달받은 SHA와 `commitId`가 같은 job을 찾는다.
+- PR 미리보기면 `branchName`에 `pr-<번호>`를 넣는다. PR을 연 직후에는 브랜치가 아직 없어 `NotFoundException`이 날 수 있으니, 2단계 규칙대로 다른 확인 뒤 다시 조회한다. 브랜치는 PR을 열 때 생기므로, PR 브랜치에 새 커밋을 푸시하면 같은 `pr-<번호>`에 job이 추가된다.
 - 없으면: `git ls-remote origin <branch>`로 원격 HEAD가 그 SHA인지 확인한다. 원격에 없으면 푸시가 안 된 것이고, 원격에 있는데 job이 없으면 브랜치 연결이나 자동 빌드 설정 문제다(`GetBranch`의 `enableAutoBuild`).
 
 ## 2. job 상태 대기
@@ -59,7 +61,7 @@ MCP가 없으면 CLI: `aws amplify list-jobs --region us-east-2 --app-id d3398yk
 
 | 증상 | 먼저 볼 것 | 다음 |
 | --- | --- | --- |
-| 푸시했는데 빌드 없음 | 1단계 job 목록, `git ls-remote` | 브랜치가 `main/dev/test`가 아니면 정상 동작(연결 안 됨) |
+| 푸시했는데 빌드 없음 | 1단계 job 목록, `git ls-remote` | 기능 브랜치 푸시만으로는 빌드되지 않는다(정상). PR을 열었는데 `pr-<번호>`가 없으면 `GetBranch`(`main`)의 `enablePullRequestPreview`와 앱 브랜치 수(앱당 50개 한도) 확인 |
 | 빌드 실패 | `GetJob` 단계 상태 | lock 불일치면 `package-lock.json` 커밋 여부 |
 | 변경이 안 보임 | job 상태 → 캐시 헤더 | 3단계 `DEPLOYED_BUT_STALE` 처리 |
 | apex가 www로 안 감 | apex `curl -sI`의 `server`, `location` | `server: cloudflare`가 아니면 DNS가 Proxied가 아님. 맞으면 Redirect Rule `apex to www` 확인을 사람에게 요청 |
