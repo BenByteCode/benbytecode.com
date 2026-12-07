@@ -26,5 +26,5 @@
 | # | 할 일 | 메모 | 상태 |
 |---|---|---|---|
 | R1 | **리포 공개 범위 결정** | 리포가 공개(public)라, PR #12에서 사이트에서 뺀 팀원 휴대폰 번호·개인 이메일이 git 기록에는 남아 있어요. 기록을 지우려면 `main` 기록을 다시 쓰고 강제 푸시해야 해서 권하지 않아요. 걱정되면 리포를 비공개로 바꾸는 게 현실적이에요(Amplify GitHub 연결이 계속 접근할 수 있는지 확인). | 대기 |
-| R2 | **헤더 메뉴 링크에 끝 슬래시** | `Header.astro`의 `/projects`, `/about`이 끝 슬래시 없이 되어 있어서 누를 때마다 Amplify 리다이렉트를 한 번 더 거쳐요. `/projects/`, `/about/`로. | 대기 |
-| R3 | **About 낡은 주석 정리** | `about.astro`에 "Removed the outermost div, Header, and Footer components" 주석이 남아 있어요. | 대기 |
+| R2 | **헤더 메뉴 링크에 끝 슬래시** | `Header.astro`의 `/projects`, `/about`이 끝 슬래시 없이 되어 있어서 누를 때마다 Amplify 리다이렉트를 한 번 더 거쳐요. `/projects/`, `/about/`로. 홈 히어로 버튼 두 개도 함께 고쳤어요. | 완료 (2026-12-07, PR #14) |
+| R3 | **About 낡은 주석 정리** | `about.astro`에 "Removed the outermost div, Header, and Footer components" 주석이 남아 있어요. index·projects의 같은 종류 메모도 함께 지웠어요. | 완료 (2026-12-07, PR #14) |
