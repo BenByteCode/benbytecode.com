@@ -222,5 +222,5 @@ curl -s -o /dev/null -w "%{http_code} -> %{redirect_url}\n" https://benbytecode.
 | 날짜 | 결정 | 근거 |
 |---|---|---|
 | 2026-12-06 | 리뷰 작성, 결정 보류 | 동작에 문제 없음. 1단계(비용·백엔드 계획 확인) 후 결정 |
-| 2026-12-07 | Amplify WAF 해제, Web ACL 삭제. 호스팅은 Amplify 유지 | 2026-11 AWS 청구 $23.54 중 WAF 관련 $23.02, 호스팅 $0.01(전송 0.09GB). 앞단에 Cloudflare 프록시가 있고 정적 사이트라 WAF가 막을 대상이 거의 없음. 해제 후 월 약 $0.51(아래 Route 53 포함). 이전(2단계)은 비용 근거가 사라졌으므로, AWS 계정을 정리하고 싶을 때만 검토(후보: Cloudflare Workers, 앱과 같은 Google 콘솔을 원하면 Firebase Hosting 별도 프로젝트) |
-| 2026-12-07 | (보류) Route 53 호스팅 영역 `benbytecode.com` 삭제 후보 | 월 $0.50. 도메인 네임서버가 Cloudflare라 조회되지 않음. 인증서 검증 CNAME도 Cloudflare에서 응답함. 삭제는 사용자가 결정 |
+| 2026-12-07 | Amplify WAF 해제, Web ACL 삭제. 호스팅은 Amplify 유지 | 2026-11 AWS 청구 $23.54 중 WAF 관련 $23.02, 호스팅 $0.01(전송 0.09GB). 앞단에 Cloudflare 프록시가 있고 정적 사이트라 WAF가 막을 대상이 거의 없음. 해제 후 AWS 비용은 호스팅 월 약 $0.01(Route 53 영역도 아래처럼 삭제). 이전(2단계)은 비용 근거가 사라졌으므로, AWS 계정을 정리하고 싶을 때만 검토(후보: Cloudflare Workers, 앱과 같은 Google 콘솔을 원하면 Firebase Hosting 별도 프로젝트) |
+| 2026-12-07 | Route 53 호스팅 영역 `benbytecode.com` 삭제 | 월 $0.50. 도메인 네임서버가 Cloudflare라 조회되지 않았고, 이 계정에 등록된 도메인도 없음. 인증서 검증 CNAME은 Cloudflare에서 응답함. 삭제 후 사이트·리다이렉트·검증 레코드 정상 확인 |
