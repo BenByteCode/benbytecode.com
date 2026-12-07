@@ -56,3 +56,8 @@ Pushing to `main` deploys to production automatically. Treat every push to `main
 | 2026-12-06 | "명령은 리포 루트에서 실행" 원칙 추가, hook 차단 메시지에 대안 안내 | site-verifier, deploy-ops, bash allowlist hooks | `git -C`·`npm --prefix`로 hook 차단 2회(verifier, deploy-ops) |
 | 2026-12-06 | AWS 조회는 run_script 1회 1조회, 스크립트 내 대기 금지 | amplify-deploy-check | run_script 안 폴링 루프가 시간 초과로 결과 유실 |
 | 2026-12-06 | 미리보기 기본 경로를 PR 미리보기(`pr-<번호>`)로, `dev` 푸시는 요청 시에만. deploy-ops가 PR 미리보기 주소 확인 가능 | site-orchestrator, amplify-deploy-check, deploy-ops hook, CLAUDE.md | 사용자가 `main` PR 미리보기를 켬 |
+| 2026-12-07 | 빌드 대기 상한을 횟수(10회)에서 시간(5분)으로, 재조회 사이 단독 `sleep`(30초 이하) 허용. SUCCEED 전 응답은 증거 제외 | amplify-deploy-check, deploy-ops hook | 재조회 10회를 1분 30초에 소진해 PR #4 머지 확인이 빌드 종료 4초 전에 멈춤 |
+| 2026-12-07 | "명령은 한 번에 하나씩"(파이프·`;`·`for`·리디렉션·파일 저장 금지)을 리포 루트 원칙과 합치고, hook 거부 메시지에 대안 안내 | site-verifier, deploy-ops, bash allowlist hooks | 파이프·`;`·`for`·`curl -o` 차단 반복(PR #3·#4·#5·#7 확인) |
+| 2026-12-07 | 바이너리 자산은 리더가 `public/`에 준비하고 출처를 보드에 기록, 자료는 `Inbox/` 먼저 확인. 검증 체크리스트에 이미지 형식·크기, verifier hook에 `file` 허용 | site-orchestrator, site-build-check, verifier hook | site-editor가 이미지를 만들 수 없어 리더가 처리(PR #5·#7), 검증자는 `file`이 막혀 PNG 크기 미확인 |
+| 2026-12-07 | AWS를 쓸 수 없을 때(도구 없음·인증 만료) `gh pr checks`·`last-modified`로 판정을 이어 감, deploy-ops hook에 `gh pr checks <n>` 허용 | amplify-deploy-check, deploy-ops, site-orchestrator, deploy-ops hook | AWS 세션 만료·MCP 도구 소실로 deploy-ops가 멈춤, 리더가 GitHub 체크로 대신 확인(PR #5·#7) |
+| 2026-12-07 | 편집 보고서를 파일로 못 쓰면 본문으로 반환하고 리더가 저장 | site-editor, site-orchestrator | site-editor가 런타임 지시로 `01_editor_changes.md`를 쓰지 않음(PR #7) |
