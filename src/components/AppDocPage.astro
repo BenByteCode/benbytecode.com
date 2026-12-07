@@ -1,0 +1,80 @@
+---
+// Shared frame for an app's Support / Privacy Policy pages.
+// Renders the header (icon + app name), a Support/Privacy switcher, an optional
+// language switch link, and the document body (slot). The page itself must wrap
+// this component in <main class="flex-grow"> (see CLAUDE.md).
+export interface Props {
+  slug: string;
+  name: string;
+  current: 'support' | 'privacy';
+  lang?: 'en' | 'ko';
+  /** Link to the same page in the other language, e.g. { href, label, lang } */
+  switchTo?: { href: string; label: string; lang: string };
+}
+
+const { slug, name, current, lang = 'en', switchTo } = Astro.props;
+
+const isKo = lang === 'ko';
+const base = isKo ? `/apps/${slug}/ko/` : `/apps/${slug}/`;
+const supportHref = base;
+const privacyHref = `${base}privacy/`;
+const supportLabel = isKo ? '지원' : 'Support';
+const privacyLabel = isKo ? '개인정보 처리방침' : 'Privacy Policy';
+const icon = `/images/apps/${slug}.png`;
+---
+
+<div class="container mx-auto px-6 py-16">
+  <div class="max-w-3xl mx-auto">
+    {switchTo && (
+      <p class="text-right text-sm mb-6">
+        <a
+          href={switchTo.href}
+          hreflang={switchTo.lang}
+          lang={switchTo.lang}
+          class="text-code-blue hover:text-code-green transition-colors"
+        >{switchTo.label}</a>
+      </p>
+    )}
+
+    <div class="flex items-center gap-4 mb-6">
+      <img
+        src={icon}
+        alt={`${name} app icon`}
+        width="64"
+        height="64"
+        class="w-16 h-16 rounded-2xl shrink-0"
+      />
+      <div>
+        <p class="text-2xl font-bold text-code-green">{name}</p>
+        <nav aria-label={isKo ? `${name} 문서` : `${name} pages`} class="mt-1 flex gap-4 text-sm">
+          <a
+            href={supportHref}
+            aria-current={current === 'support' ? 'page' : undefined}
+            class={current === 'support' ? 'text-gray-100 font-semibold' : 'text-code-blue hover:text-code-green transition-colors'}
+          >{supportLabel}</a>
+          <a
+            href={privacyHref}
+            aria-current={current === 'privacy' ? 'page' : undefined}
+            class={current === 'privacy' ? 'text-gray-100 font-semibold' : 'text-code-blue hover:text-code-green transition-colors'}
+          >{privacyLabel}</a>
+        </nav>
+      </div>
+    </div>
+
+    <article
+      class:list={[
+        'bg-gray-800 border border-gray-700 rounded-xl p-6 md:p-10 text-gray-400',
+        isKo ? 'break-keep leading-loose' : 'leading-relaxed',
+        '[&_h1]:text-3xl [&_h1]:font-bold [&_h1]:text-gray-100 [&_h1]:mb-4',
+        '[&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-code-green [&_h2]:mt-8 [&_h2]:mb-3',
+        '[&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-gray-100 [&_h3]:mt-6 [&_h3]:mb-2',
+        '[&_p]:mb-4',
+        '[&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-4 [&_ul]:space-y-2',
+        '[&_strong]:text-gray-200 [&_strong]:font-semibold',
+        '[&_a]:text-code-blue [&_a]:underline [&_a:hover]:text-code-green',
+      ]}
+    >
+      <slot />
+    </article>
+  </div>
+</div>

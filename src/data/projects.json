@@ -5,6 +5,7 @@
     "technologies": ["SwiftUI", "Firebase", "Google Cloud TTS", "watchOS"],
     "liveUrl": "https://apps.apple.com/us/app/fliphanzi/id6755897004",
     "icon": "/images/apps/fliphanzi.png",
+    "slug": "fliphanzi",
     "category": "Education"
   },
   {
@@ -13,6 +14,7 @@
     "technologies": ["SwiftUI", "SwiftData", "CloudKit", "HealthKit", "WidgetKit", "watchOS"],
     "liveUrl": "https://apps.apple.com/us/app/dailyreps-habit-tracker/id6840135504",
     "icon": "/images/apps/dailyreps.png",
+    "slug": "dailyreps",
     "category": "Health & Fitness"
   },
   {
@@ -21,6 +23,7 @@
     "technologies": ["SwiftUI", "Firebase", "iOS/iPadOS"],
     "liveUrl": "https://apps.apple.com/us/app/birdieboard-tvkga/id6752131973",
     "icon": "/images/apps/birdieboard.png",
+    "slug": "birdieboard",
     "category": "Sports"
   }
 ]
