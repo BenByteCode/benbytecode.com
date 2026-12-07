@@ -13,6 +13,8 @@ interface Project {
   technologies: string[];
   githubUrl?: string;
   liveUrl: string;
+  icon?: string;
+  category?: string;
 }
 
 // Type assertion for clarity
@@ -38,6 +40,8 @@ const projects: Project[] = projectsData as Project[];
           technologies={project.technologies}
           githubUrl={project.githubUrl}
           liveUrl={project.liveUrl}
+          icon={project.icon}
+          category={project.category}
         />
       ))}
     </div>

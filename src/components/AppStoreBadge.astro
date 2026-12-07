@@ -1,0 +1,23 @@
+---
+export interface Props {
+  url: string;
+  title: string;
+}
+
+const { url, title } = Astro.props;
+---
+
+<a
+  href={url}
+  target="_blank"
+  rel="noopener noreferrer"
+  class="inline-block m-1 hover:opacity-80 transition-opacity"
+>
+  <img
+    src="/images/apps/app-store-badge.svg"
+    alt={`Download ${title} on the App Store`}
+    width="120"
+    height="40"
+    class="h-10 w-auto"
+  />
+</a>

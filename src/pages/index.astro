@@ -1,6 +1,22 @@
 ---
 import Layout from '../layouts/Layout.astro';
 // Removed Header and Footer imports
+import AppStoreBadge from '../components/AppStoreBadge.astro';
+import projectsData from '../data/projects.json';
+
+interface Project {
+  title: string;
+  description: string;
+  technologies: string[];
+  githubUrl?: string;
+  liveUrl: string;
+  icon?: string;
+  category?: string;
+}
+
+const apps: Project[] = (projectsData as Project[]).filter(
+  (p) => p.liveUrl.startsWith('https://apps.apple.com/')
+);
 ---
 
 <Layout title="BenByteCode - Full Stack Developer">
@@ -36,6 +52,45 @@ import Layout from '../layouts/Layout.astro';
             Get In Touch
           </a>
         </div>
+      </div>
+    </section>
+
+    <!-- Apps Section -->
+    <section class="pb-20">
+      <div class="container mx-auto px-6">
+        <h2 class="text-3xl font-bold text-center mb-12">
+          <span class="text-code-blue">&lt;</span>
+          <span class="text-gray-100">Apps</span>
+          <span class="text-code-blue"> /&gt;</span>
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {apps.map((app) => (
+            <div class="flex flex-col items-center text-center">
+              {app.icon && (
+                <img
+                  src={app.icon}
+                  alt={`${app.title} app icon`}
+                  width="80"
+                  height="80"
+                  loading="lazy"
+                  class="w-20 h-20 rounded-2xl mb-4"
+                />
+              )}
+              <h3 class="text-xl font-semibold text-code-green">{app.title}</h3>
+              {app.category && (
+                <p class="text-sm text-gray-500 mb-4">{app.category}</p>
+              )}
+              <AppStoreBadge url={app.liveUrl} title={app.title} />
+            </div>
+          ))}
+        </div>
+
+        <p class="text-center mt-12">
+          <a href="/projects/" class="text-code-blue hover:text-code-green transition-colors">
+            See all projects &rarr;
+          </a>
+        </p>
       </div>
     </section>
 
