@@ -24,7 +24,7 @@ AWS Amplify Hosting  ── 앱 d3398yk51xv8lb, 리전 us-east-2
    │    build    : npm run build   → dist/
    │  dist/ 를 배포
    ▼
-Amplify CloudFront (CDN, Amplify 관리형 WAF 연결)
+Amplify CloudFront (CDN)
    ▲
    │  프록시
 Cloudflare (DNS + 프록시)
@@ -46,7 +46,7 @@ Cloudflare (DNS + 프록시)
 | 감지된 프레임워크 | Astro |
 | 빌드 머신 | `STANDARD_8GB` |
 | 기본 도메인 | `d3398yk51xv8lb.amplifyapp.com` |
-| 방화벽 | Amplify가 만든 WAF Web ACL 연결됨 |
+| 방화벽 | 없음 (2026-12-07에 Amplify WAF 연결 해제, Web ACL 삭제. 앞단 보호는 Cloudflare) |
 | 리다이렉트 규칙 (`customRules`) | 없음 |
 
 - 앱 수준의 `enableBranchAutoBuild: false`는 새로 생기는 브랜치에 대한 기본값이에요. `main`의 자동 빌드와는 관계없어요.
@@ -186,7 +186,7 @@ curl -s -o /dev/null -w "%{http_code} -> %{redirect_url}\n" https://benbytecode.
 |---|---|
 | CDN이 두 겹 | 방문자 → Cloudflare(프록시) → Amplify CloudFront 순서로 거쳐요. Cloudflare는 HTML을 캐시하지 않아서(`cf-cache-status: DYNAMIC`) 실제로는 DNS와 apex → www 리다이렉트만 하고 있어요. 반대로 "변경이 안 보임" 문제가 생기면 캐시를 두 곳에서 봐야 해요. |
 | 관리할 곳이 둘 | 리다이렉트를 어디에 둘지(Cloudflare 또는 Amplify 콘솔) 매번 정해야 하고, 대시보드도 두 개예요. Amplify 쪽 apex 도메인은 `verified: false`로 남아 있어요. |
-| 비용 | Amplify가 만든 WAF Web ACL이 연결되어 있어요(`ASSOCIATION_SUCCESS`). AWS WAF는 보통 Web ACL과 규칙 수에 따라 월 요금이 붙어요. **실제 금액은 아직 확인하지 않았어요.** 앞단에 Cloudflare가 있으니 꼭 필요한지 따져 볼 만해요. |
+| ~~비용~~ | 2026-11 청구액 $23.54 중 $23.02가 WAF 관련이었어요(Amplify 방화벽 요금 $15, Web ACL $5, 규칙 3개 $3, 요청 $0.02). 호스팅 자체는 $0.01이었어요. 2026-12-07에 WAF를 해제해서 해결했어요. |
 | ~~PR 미리보기 꺼짐~~ | 2026-12-06에 `main`의 PR 웹 미리보기를 켜서 해결했어요. |
 
 **결론:** 잘못된 선택은 아니에요. 잘 동작하고 있고, 나중에 AWS 백엔드를 붙일 여지도 있어요. 다만 지금 사이트 규모에서는 같은 일을 하는 계층이 겹쳐서, 필요 이상으로 복잡하고 비용이 나갈 수 있어요.
@@ -204,9 +204,9 @@ curl -s -o /dev/null -w "%{http_code} -> %{redirect_url}\n" https://benbytecode.
 
 **1단계: 지금 할 일 (현 구성 유지, 콘솔에서 작업)**
 
-1. **AWS 실제 비용 확인.** Billing → Cost Explorer에서 Amplify와 WAF의 최근 3개월 비용을 봐요. 2단계를 판단할 가장 중요한 근거예요.
+1. ✅ **AWS 실제 비용 확인.** (2026-12-07 완료, 아래 결정 기록 참고) Billing → Cost Explorer에서 Amplify와 WAF의 최근 3개월 비용을 봐요. 2단계를 판단할 가장 중요한 근거예요.
 2. ✅ **Amplify PR 웹 미리보기 켜기.** (2026-12-06 완료) Amplify 콘솔에서 앱을 열고 미리보기(Previews) 설정에서 `main` 브랜치를 대상으로 켜요. GitHub 앱 설치를 요청할 수 있어요. 리포가 public이지만 이 앱은 IAM 서비스 역할이 없는 정적 앱(`WEB`)이라 켤 수 있어요. 미리보기는 브랜치 할당량(앱당 50개)을 쓰므로 PR을 닫아 주세요.
-3. **WAF 필요성 검토.** 1에서 비용이 의미 있게 나오면, Cloudflare가 앞단에서 보호하고 있으니 Amplify WAF를 계속 둘지 정해요.
+3. ✅ **WAF 필요성 검토.** (2026-12-07 해제) 1에서 비용이 의미 있게 나오면, Cloudflare가 앞단에서 보호하고 있으니 Amplify WAF를 계속 둘지 정해요.
 
 **2단계: 조건이 맞으면 Cloudflare 단일 구성으로 이전**
 
@@ -222,3 +222,5 @@ curl -s -o /dev/null -w "%{http_code} -> %{redirect_url}\n" https://benbytecode.
 | 날짜 | 결정 | 근거 |
 |---|---|---|
 | 2026-12-06 | 리뷰 작성, 결정 보류 | 동작에 문제 없음. 1단계(비용·백엔드 계획 확인) 후 결정 |
+| 2026-12-07 | Amplify WAF 해제, Web ACL 삭제. 호스팅은 Amplify 유지 | 2026-11 AWS 청구 $23.54 중 WAF 관련 $23.02, 호스팅 $0.01(전송 0.09GB). 앞단에 Cloudflare 프록시가 있고 정적 사이트라 WAF가 막을 대상이 거의 없음. 해제 후 월 약 $0.51(아래 Route 53 포함). 이전(2단계)은 비용 근거가 사라졌으므로, AWS 계정을 정리하고 싶을 때만 검토(후보: Cloudflare Workers, 앱과 같은 Google 콘솔을 원하면 Firebase Hosting 별도 프로젝트) |
+| 2026-12-07 | (보류) Route 53 호스팅 영역 `benbytecode.com` 삭제 후보 | 월 $0.50. 도메인 네임서버가 Cloudflare라 조회되지 않음. 인증서 검증 CNAME도 Cloudflare에서 응답함. 삭제는 사용자가 결정 |
