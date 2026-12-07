@@ -108,6 +108,15 @@ Cloudflare 대시보드 → `benbytecode.com` → **Rules → Redirect Rules**
 
 `http://` 요청은 Cloudflare가 먼저 `https://`로 보낸 뒤 위 규칙이 `www`로 보내요. 끝에 `/`가 없는 경로는 Amplify가 `/about` → `/about/`처럼 한 번 더 리다이렉트해요. 최종 응답은 모두 200이에요.
 
+### Cloudflare가 응답을 바꾸는 설정
+
+프록시를 거치는 `www` 응답은 빌드 결과와 똑같지 않아요. 2026-12-07에 확인한 것:
+
+- **Email Address Obfuscation (켜짐):** HTML 안의 이메일 주소를 `[email protected]`와 `/cdn-cgi/l/email-protection#…` 링크로 바꿔서 보내요. 방문자 브라우저에서는 Cloudflare 스크립트가 원래 주소로 되돌려서 보이고 눌러져요. 스팸 수집기를 막아 주니 켜 두는 게 좋아요. 대신 `curl`로 www를 보면 `mailto:`가 안 보여요.
+- **AI 크롤러 관리:** `/robots.txt` 앞에 Cloudflare가 관리하는 블록(AI 학습용 크롤러 `Disallow`)을 붙여요. 사이트의 `robots.txt` 줄은 그 뒤에 그대로 있고, 일반 검색 크롤러는 막지 않아요.
+
+빌드 결과 그대로를 보려면 `https://main.d3398yk51xv8lb.amplifyapp.com`(Amplify 원본)을 봐요.
+
 ## 3. 주의사항
 
 - **리다이렉트는 `amplify.yml`에 쓰지 않아요.** 빌드 스펙에는 리다이렉트 키가 없어서 넣어도 조용히 무시돼요. 예전에 있던 `customRedirects` 블록은 이 이유로 삭제했어요 (커밋 `8cf0eca`).
