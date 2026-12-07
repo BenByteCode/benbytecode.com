@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-// Removed Header and Footer imports
 import ProjectCard from '../components/ProjectCard.astro';
 
 // 1. Import the JSON data. Astro handles this import automatically.
@@ -26,8 +25,6 @@ const projects: Project[] = projectsData as Project[];
   title="Projects - BenByteCode"
   description="iOS and watchOS apps built by BenByteCode and released on the App Store: FlipHanzi, DailyReps and BirdieBoard."
 >
-  <!-- Removed the outermost div, Header, and Footer components -->
-    
   <main class="flex-grow container mx-auto px-6 py-20">
     <h1 class="text-4xl font-bold text-center mb-12">
       <span class="text-code-blue">&lt;</span>

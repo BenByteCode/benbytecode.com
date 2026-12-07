@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-// Removed Header and Footer imports
 import AppStoreBadge from '../components/AppStoreBadge.astro';
 import projectsData from '../data/projects.json';
 
@@ -21,8 +20,6 @@ const apps: Project[] = (projectsData as Project[]).filter(
 ---
 
 <Layout title="BenByteCode - Full Stack Developer">
-  <!-- Removed the outermost div, Header, and Footer components -->
-    
   <main class="flex-grow">
     <!-- Hero Section -->
     <section class="container mx-auto px-6 py-20">
@@ -46,10 +43,10 @@ const apps: Project[] = (projectsData as Project[]).filter(
         </p>
         
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
-          <a href="/projects" class="bg-code-blue text-gray-900 px-8 py-3 rounded-lg font-semibold hover:bg-code-green transition-colors">
+          <a href="/projects/" class="bg-code-blue text-gray-900 px-8 py-3 rounded-lg font-semibold hover:bg-code-green transition-colors">
             View Our Work
           </a>
-          <a href="/about" class="border border-code-blue text-code-blue px-8 py-3 rounded-lg font-semibold hover:bg-code-blue hover:text-gray-900 transition-colors">
+          <a href="/about/" class="border border-code-blue text-code-blue px-8 py-3 rounded-lg font-semibold hover:bg-code-blue hover:text-gray-900 transition-colors">
             Get In Touch
           </a>
         </div>
