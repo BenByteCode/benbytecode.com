@@ -3,7 +3,7 @@ export interface Props {
   title: string;
   description: string;
   technologies: string[];
-  githubUrl: string;
+  githubUrl?: string;
   liveUrl: string;
 }
 
@@ -38,14 +38,16 @@ const { title, description, technologies, githubUrl, liveUrl } = Astro.props;
       {liveUrl === '#' ? 'In Development' : 'View Live'}
     </a>
 
-    <a 
-      href={githubUrl} 
-      target="_blank" 
-      rel="noopener noreferrer" 
-      class="border border-gray-500 text-gray-300 px-4 py-2 text-sm rounded-lg font-semibold hover:border-code-green hover:text-code-green transition-colors"
-      aria-label={`View ${title} on GitHub`}
-    >
-      GitHub
-    </a>
+    {githubUrl && (
+      <a
+        href={githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="border border-gray-500 text-gray-300 px-4 py-2 text-sm rounded-lg font-semibold hover:border-code-green hover:text-code-green transition-colors"
+        aria-label={`View ${title} on GitHub`}
+      >
+        GitHub
+      </a>
+    )}
   </div>
 </div>

@@ -1,16 +1,20 @@
 [
   {
+    "title": "FlipHanzi",
+    "description": "An HSK 3.0 vocabulary flashcard app that plans your study around your exam date. Spaced repetition, pinyin, English meanings, example sentences and audio for every level from HSK 1 to HSK 7–9, plus an Apple Watch app.",
+    "technologies": ["SwiftUI", "Firebase", "Google Cloud TTS", "watchOS"],
+    "liveUrl": "https://apps.apple.com/us/app/fliphanzi/id6755897004"
+  },
+  {
+    "title": "DailyReps",
+    "description": "A habit tracker for daily exercise and study. Log with one tap, keep your streaks, and let Health workouts and FlipHanzi study minutes log themselves. Widgets, Apple Watch and iCloud sync, with no account and no ads.",
+    "technologies": ["SwiftUI", "SwiftData", "CloudKit", "HealthKit", "WidgetKit", "watchOS"],
+    "liveUrl": "https://apps.apple.com/us/app/dailyreps-habit-tracker/id6840135504"
+  },
+  {
     "title": "BirdieBoard",
     "description": "A SwiftUI golf score tracking app for the Tri-Valley Korean Golf Association. Features real-time scoring and persistent data storage.",
     "technologies": ["SwiftUI", "Firebase", "iOS/iPadOS"],
-    "githubUrl": "https://github.com/benbytecode/birdieboard",
-    "liveUrl": "https://apps.apple.com/us/app/birdieboard-tvkga"
-  },
-  {
-    "title": "RunReady",
-    "description": "An iOS running planner powered by GPT-based adaptive training logic, optimizing schedules based on real-time performance data.",
-    "technologies": ["Swift", "GPT API", "Core Data", "Adaptive Algorithms"],
-    "githubUrl": "https://github.com/benbytecode/runready",
-    "liveUrl": "#"
+    "liveUrl": "https://apps.apple.com/us/app/birdieboard-tvkga/id6752131973"
   }
 ]
