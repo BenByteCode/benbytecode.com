@@ -29,7 +29,7 @@ Static marketing/portfolio site for BenByteCode (benbytecode.com), built with As
 
 ## Deployment
 
-Pushing to `main` deploys to production automatically. Treat every push to `main` as a production deploy. The `dev` and `test` branches also auto-deploy, to public preview URLs (`https://<branch>.d3398yk51xv8lb.amplifyapp.com`). Full write-up (in Korean): `docs/deployment.md`.
+Pushing to `main` deploys to production automatically. Treat every push to `main` as a production deploy. **Never commit to or push `main` unless the user explicitly asks for it in that request**: always work on a feature branch (`feature/<name>`) and open a PR (the global `pr` skill); merging is the user's call. The `dev` and `test` branches also auto-deploy, to public preview URLs (`https://<branch>.d3398yk51xv8lb.amplifyapp.com`). Full write-up (in Korean): `docs/deployment.md`.
 
 - **Build:** AWS Amplify Hosting (app `d3398yk51xv8lb`, region `us-east-2`) builds `main` using `amplify.yml`: `npm ci` → `npm run build` → serves `dist/`. The repo's `amplify.yml` overrides the build spec stored in the Amplify console.
 - **Redirects/rewrites are not configured in `amplify.yml`** — the build spec has no such key, and anything added there is silently ignored. Amplify-level rules live in the console (Hosting → Rewrites and redirects; currently none). Don't add an SPA-style `/<*>` → `/index.html` rewrite: this is a multi-page static site and it would break `/projects` and `/about`.
@@ -43,7 +43,7 @@ Pushing to `main` deploys to production automatically. Treat every push to `main
 
 ## 하네스: 사이트 운영 (변경·검증·배포)
 
-**목표:** 사이트 변경을 편집자/검증자 분리와 사용자 승인 게이트를 거쳐 안전하게 Amplify(dev/test 미리보기, main 프로덕션)에 배포하고 확인한다.
+**목표:** 사이트 변경을 편집자/검증자 분리와 사용자 승인 게이트를 거쳐 기능 브랜치 PR로 올리고, 미리보기(dev/test)와 머지 후 프로덕션 배포를 확인한다.
 
 **트리거:** 사이트 콘텐츠·페이지·스타일 변경, 빌드 확인, 배포·배포 확인, 배포 장애 진단 요청 시 `site-orchestrator` 스킬을 사용하라. 단순 질문은 직접 응답 가능.
 
@@ -52,3 +52,6 @@ Pushing to `main` deploys to production automatically. Treat every push to `main
 | --- | --- | --- | --- |
 | 2026-12-06 | 초기 구성 | 전체 | - |
 | 2026-12-06 | 동적 클래스 절을 colorClasses 매핑 기준으로 갱신, verifier에 grep 허용 | site-content-update, site-build-check, verifier hook | about.astro 테두리 버그 수정 반영, Grep 도구 없는 런타임 대응 |
+| 2026-12-06 | 게이트 기본 경로를 기능 브랜치 → PR로 변경, main 직접 푸시는 명시 요청 시에만. 배포 보고서를 브랜치별 파일로 | site-orchestrator, CLAUDE.md Deployment | 사용자 지시 "직접 말하지 않으면 main 커밋 금지, 항상 feature 브랜치 + PR" |
+| 2026-12-06 | "명령은 리포 루트에서 실행" 원칙 추가, hook 차단 메시지에 대안 안내 | site-verifier, deploy-ops, bash allowlist hooks | `git -C`·`npm --prefix`로 hook 차단 2회(verifier, deploy-ops) |
+| 2026-12-06 | AWS 조회는 run_script 1회 1조회, 스크립트 내 대기 금지 | amplify-deploy-check | run_script 안 폴링 루프가 시간 초과로 결과 유실 |

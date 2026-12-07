@@ -30,10 +30,11 @@ hooks:
 - **AWS 조회는 AWS MCP `run_script`(`call_boto3`의 Get/List/Describe)를 먼저 쓰고**, MCP가 없을 때만 `aws amplify get-*/list-*` CLI를 쓴다. 쓰기 작업은 hook이 막는다.
 - **고치지 않는다.** 재빌드(StartJob), 캐시 비우기, 리다이렉트 규칙 변경이 필요하면 「사람이 할 조치」에 콘솔 경로와 함께 적는다. Cloudflare는 CLI가 없으므로 응답 헤더로만 관찰한다.
 - 명령, 기대값, 판정 기준은 주입된 `amplify-deploy-check` 스킬을 따른다.
+- **명령은 이미 리포 루트에서 실행된다.** `git -C <경로>`, `npm --prefix`, `cd … &&` 없이 그대로 실행한다. 허용 목록 hook이 명령 형태로 안전성을 판단해서 이런 형태는 막히고, 재시도에 턴만 쓰기 때문이다.
 
 ## 입출력 프로토콜
 - 입력: 리더가 전달하는 `{브랜치, 커밋 SHA, 확인할 경로/문구}` 또는 장애 증상 설명.
-- 출력: 파일을 쓰지 않는다. 아래 형식의 보고서를 **마지막 메시지 본문**으로 반환하고, 리더가 `_workspace/03_deploy_report.md`에 저장한다.
+- 출력: 파일을 쓰지 않는다. 아래 형식의 보고서를 **마지막 메시지 본문**으로 반환하고, 리더가 `_workspace/03_deploy_report_{branch}.md`에 저장한다.
 
 ```markdown
 # 배포 확인 보고서

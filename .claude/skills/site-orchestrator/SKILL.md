@@ -1,11 +1,11 @@
 ---
 name: site-orchestrator
-description: "benbytecode.com 사이트 변경·배포를 조율한다. 프로젝트·팀원·문구 추가/수정, 페이지·스타일 변경, 빌드 확인, dev/test 미리보기·main 배포, 배포 확인, '배포 안 됨/빌드 실패/변경이 안 보임' 진단 요청에 사용한다. 다시 실행, 수정, 보완, 검증만 다시, 배포 확인만 다시 같은 후속 요청에도 사용한다. 단순 질문은 직접 답한다."
+description: "benbytecode.com 사이트 변경·배포를 조율한다. 프로젝트·팀원·문구 추가/수정, 페이지·스타일 변경, 빌드 확인, 사이트 변경의 기능 브랜치 PR·dev/test 미리보기, 머지 후 배포 확인, '배포 안 됨/빌드 실패/변경이 안 보임' 진단 요청에 사용한다. 다시 실행, 수정, 보완, 검증만 다시, 배포 확인만 다시 같은 후속 요청에도 사용한다. 이미 있는 변경으로 PR만 열 때는 pr 스킬, 단순 질문은 직접 답한다."
 ---
 
 # benbytecode.com 오케스트레이터
 
-변경 → 검증 → (사용자 승인) → 푸시 → 배포 확인을 잇는다. 리더(메인 세션)는 작업을 나누고, 결과를 모으고, 사용자 승인을 받고, git 커밋·푸시를 한다. 사이트 소스를 직접 고치지 않는다. 왜냐하면 편집자와 검증자를 분리해야 같은 맹점이 그대로 프로덕션에 나가지 않기 때문이다.
+변경 → 검증 → (사용자 승인) → 기능 브랜치 PR → (사용자 머지 후) 배포 확인을 잇는다. 리더(메인 세션)는 작업을 나누고, 결과를 모으고, 사용자 승인을 받고, git 브랜치·커밋·푸시·PR을 한다. 사이트 소스를 직접 고치지 않는다. 왜냐하면 편집자와 검증자를 분리해야 같은 맹점이 그대로 프로덕션에 나가지 않기 때문이다.
 
 ## 실행 모드: 서브에이전트 위임 (+ 편집자 재호출)
 
@@ -23,7 +23,7 @@ description: "benbytecode.com 사이트 변경·배포를 조율한다. 프로�
 | --- | --- | --- | --- |
 | site-editor | `site-editor` | 사용자 요청 원문 / 검증 Blocking | 소스 변경 + `_workspace/01_editor_changes.md` |
 | site-verifier | `site-verifier` | 요청 원문 + `01_editor_changes.md` 경로 | 보고서 본문 → 리더가 `_workspace/02_verifier_report.md`(재검증은 `02_verifier_report_r{N}.md`)로 저장 |
-| deploy-ops | `deploy-ops` | 브랜치, 커밋 SHA, 확인할 경로·문구 / 장애 증상 | 보고서 본문 → 리더가 `_workspace/03_deploy_report.md`로 저장 |
+| deploy-ops | `deploy-ops` | 브랜치, 커밋 SHA, 확인할 경로·문구 / 장애 증상 | 보고서 본문 → 리더가 `_workspace/03_deploy_report_{branch}.md`로 저장(미리보기와 프로덕션을 둘 다 확인하면 파일이 둘) |
 
 ## 작업 절차
 
@@ -45,19 +45,20 @@ description: "benbytecode.com 사이트 변경·배포를 조율한다. 프로�
 ### 1단계: 준비
 
 1. `git status`로 작업 트리가 깨끗한지, 현재 브랜치가 무엇인지 확인한다. 사용자의 미커밋 변경이 있으면 섞이지 않게 먼저 알리고 어떻게 할지 묻는다. 왜냐하면 나중에 그 변경까지 함께 커밋·배포될 수 있기 때문이다.
-2. 요청에 사실 정보(URL, 이메일, 이름)가 빠졌으면 이 단계에서 사용자에게 묻는다.
-3. `_workspace/tasks.md`를 만든다.
+2. **기능 브랜치를 만든다.** 현재 브랜치가 `main`이면 `git fetch origin`으로 최신화하고 `origin/main`과 같은지 확인한 뒤 `git switch -c feature/<짧은-요약>`. 편집 전에 만드는 이유는 커밋이 `main`에 쌓일 여지를 처음부터 없애기 위해서다(`main` 푸시 = 프로덕션 배포). 같은 작업의 후속이면 기존 기능 브랜치를 그대로 쓴다.
+3. 요청에 사실 정보(URL, 이메일, 이름)가 빠졌으면 이 단계에서 사용자에게 묻는다.
+4. `_workspace/tasks.md`를 만든다.
 
 ```markdown
 # 작업 보드 — {요청 한 줄 요약}
-시작: {YYYY-MM-DD} · 브랜치: {현재 브랜치} · 작업 목록 도구: 없음(파일 보드)
+시작: {YYYY-MM-DD} · 브랜치: feature/{…} · PR: - · 작업 목록 도구: 없음(파일 보드)
 
 | ID | 작업 | 담당(역할/ID) | 의존 | 상태 | 산출물 |
 | --- | --- | --- | --- | --- | --- |
 | T1 | 편집 | site-editor / - | - | todo | _workspace/01_editor_changes.md |
 | T2 | 검증 | site-verifier / - | T1 | todo | _workspace/02_verifier_report.md |
-| T3 | 커밋·푸시 승인 | 사용자 | T2 | todo | - |
-| T4 | 배포 확인 | deploy-ops / - | T3 | todo | _workspace/03_deploy_report.md |
+| T3 | 커밋·PR 승인 | 사용자 | T2 | todo | PR URL |
+| T4 | 배포 확인(미리보기 또는 머지 후 main) | deploy-ops / - | T3 | todo | _workspace/03_deploy_report_{branch}.md |
 ```
 
 상태 값은 `todo / doing / done / blocked(사유)`. 보드는 리더만 고친다.
@@ -84,34 +85,37 @@ Agent(subagent_type: "site-verifier", description: "Verify site change",
 4. 재작업 2회 후에도 Blocking이 남으면 멈추고, 남은 Blocking과 시도 내역을 사용자에게 보여 주고 방향을 묻는다. 같은 문제를 계속 돌리는 것보다 사람의 판단이 싸기 때문이다.
 5. `verify blocked: 환경`이면 리더가 `npm ci`를 한 번 실행하고 검증을 1회 다시 한다.
 
-### 4단계: 커밋·푸시 승인 (사용자 게이트)
+### 4단계: 커밋·PR 승인 (사용자 게이트)
 
-**매번 사용자에게 묻는다.** `main` 푸시는 곧 프로덕션 배포이고, `dev`/`test`도 누구나 볼 수 있는 공개 URL에 배포되기 때문이다. 이전 요청에서 받은 승인은 이번 변경에 적용하지 않는다.
+**기본 경로는 기능 브랜치 → PR이다. 머지는 사용자가 한다.** `main` 푸시는 곧 프로덕션 배포라서, PR 리뷰를 프로덕션 앞의 기본 관문으로 삼는다. 이전 요청에서 받은 승인은 이번 변경에 적용하지 않는다.
 
 사용자에게 보여 줄 것: `git diff --stat`, 변경 요약 3줄 이내, 검증 판정과 Recommended/Suggested 요약.
 
 선택지:
-1. `dev` 미리보기에 먼저 배포 (권장: 화면 변경이 있을 때)
-2. `main`에 바로 배포 (프로덕션)
-3. PR로 올리기 → 전역 `pr` 스킬로 넘기고 5단계는 머지 후 사용자가 요청할 때 한다
-4. 커밋만 하고 푸시하지 않음 / 중단
+1. PR 열기 (기본)
+2. PR 열기 + `dev` 미리보기에도 배포 (화면 변경이 있을 때 권장. `dev` 주소는 누구나 볼 수 있는 공개 URL이다)
+3. 커밋만 하고 푸시하지 않음 / 중단
+
+`main` 직접 푸시는 선택지에 넣지 않는다. 사용자가 **그 요청 안에서** "main에 바로 올려줘"처럼 명시했을 때만 하고, 그때도 푸시 직전에 한 번 더 확인한다.
 
 실행 규칙:
-- 커밋 메시지는 변경을 한 줄로 요약하고, 세션이 지정한 공동 작성자(Co-Authored-By) 줄로 끝낸다. 바뀐 파일만 경로를 지정해 `git add`한다(`git add -A` 금지: `_workspace/` 같은 산출물이 섞이지 않게).
-- `dev`/`test` 미리보기: 현재 브랜치에서 커밋한 뒤 `git push origin HEAD:dev`. 거부(non-fast-forward)되면 강제 푸시하지 않고 사용자에게 상황을 알리고 묻는다.
-- `main`: 현재 브랜치가 `main`이면 `git push origin main`. 다른 브랜치면 바로 밀어 넣지 말고 PR(선택지 3)을 제안한다.
+- 커밋: 기능 브랜치에서, 바뀐 파일만 경로를 지정해 `git add`한다(`git add -A` 금지: `_workspace/` 같은 산출물이 섞이지 않게). 메시지는 변경을 한 줄로 요약하고 세션이 지정한 공동 작성자(Co-Authored-By) 줄로 끝낸다.
+- PR: 전역 `pr` 스킬로 브랜치를 푸시하고 `gh pr create --fill`로 연다. 본문 끝에 세션이 지정한 PR 꼬리말을 붙인다. PR URL을 보드 머리글과 T3에 적는다.
+- `dev` 미리보기: `git push origin HEAD:dev`. 거부(non-fast-forward)되면 강제 푸시하지 않고 사용자에게 알리고 묻는다.
 - 푸시 후 `git rev-parse HEAD`로 SHA를 얻어 T3를 `done`으로 바꾼다.
 
 ### 5단계: 배포 확인
+
+언제: (a) 4단계에서 `dev` 미리보기에 푸시한 직후, (b) 사용자가 PR을 머지했다고 알리며 확인을 요청했을 때("머지했어, 배포 확인해줘"). (b)에서는 `git fetch origin` 후 `git rev-parse origin/main`을 커밋으로 쓴다(머지 커밋이라 기능 브랜치 SHA와 다르다).
 
 ```
 Agent(subagent_type: "deploy-ops", description: "Check Amplify deploy",
       prompt: "브랜치: {branch}\n커밋: {SHA}\n확인할 경로와 문구: {route → 바뀐 문구}\n(진단 요청이면) 증상: {사용자 설명}")
 ```
 
-1. 반환 본문을 `_workspace/03_deploy_report.md`에 저장한다.
-2. `DEPLOYED`이고 미리보기였다면 미리보기 URL을 사용자에게 주고 `main` 배포 여부를 **다시 묻는다**(4단계 게이트 재진입).
-3. `FAILED`이고 원인이 코드면 2단계로 돌아가 `site-editor`에게 오류 요약을 넘긴다(재작업 상한 2회는 3단계와 합산).
+1. 반환 본문을 `_workspace/03_deploy_report_{branch}.md`에 저장한다.
+2. 미리보기가 `DEPLOYED`면 미리보기 URL과 PR URL을 사용자에게 준다. 프로덕션 반영은 PR 머지로 한다는 점을 알린다(리더가 `main`에 푸시하지 않는다).
+3. `FAILED`이고 원인이 코드면 2단계로 돌아가 `site-editor`에게 오류 요약을 넘긴다(재작업 상한 2회는 3단계와 합산). 수정은 같은 기능 브랜치에 커밋해 PR을 갱신한다.
 4. `BUILDING`, `DEPLOYED_BUT_STALE`, 「사람이 할 조치」가 있으면 그대로 사용자에게 전한다. 리더는 콘솔 작업(캐시 비우기, 재빌드)을 대신 하지 않는다.
 
 ### 6단계: 마무리
@@ -132,13 +136,16 @@ Agent(subagent_type: "deploy-ops", description: "Check Amplify deploy",
 
 ### 정상 흐름
 요청 "projects에 'TideLog'(설명: 조수 기록 앱, 기술: SwiftUI·WeatherKit, GitHub: https://github.com/benbytecode/tidelog, 아직 출시 전) 추가해줘"
-→ 0단계 A → T1 editor가 `projects.json`에 `liveUrl: "#"`로 추가 → T2 verifier가 `npm run build` 3 pages, `dist/projects/index.html`에 "TideLog"·"In Development" 확인, `verify PASS` → T3 사용자가 "dev 먼저" 선택 → 커밋, `git push origin HEAD:dev` → T4 deploy-ops가 dev job `SUCCEED`, `https://dev.d3398yk51xv8lb.amplifyapp.com/projects/` 200 + 문구 확인 → `DEPLOYED` → 사용자에게 main 배포 여부 재확인.
+→ 0단계 A → 1단계 `feature/add-tidelog` 생성 → T1 editor가 `projects.json`에 `liveUrl: "#"`로 추가 → T2 verifier가 `npm run build` 3 pages, `dist/projects/index.html`에 "TideLog"·"In Development" 확인, `verify PASS` → T3 사용자가 "PR + dev 미리보기" 선택 → 기능 브랜치에 커밋, `pr` 스킬로 PR 생성, `git push origin HEAD:dev` → T4 deploy-ops가 dev job `SUCCEED`, `https://dev.d3398yk51xv8lb.amplifyapp.com/projects/` 200 + 문구 확인 → `DEPLOYED` → 미리보기·PR URL 전달. 사용자가 머지 후 "배포 확인해줘" → `origin/main` SHA로 deploy-ops 재실행 → `03_deploy_report_main.md`.
 
 ### 오류 흐름 1: 동적 클래스 누락
 요청 "team.json에 새 팀원 추가, color는 code-purple" → editor가 JSON만 추가 → verifier가 `dist/_astro/*.css`에 `border-code-purple\/50`이 없음을 발견, `NEEDS_FIX: Blocking 1건` → 리더가 editor ID로 SendMessage → editor가 매핑 객체 또는 `@source inline()` 추가 → 새 verifier가 PASS.
 
 ### 오류 흐름 2: 빌드 실패 배포
-`main` 푸시 후 deploy-ops가 job `FAILED`, `npm ci` 단계 실패(lock 불일치)를 보고 → 리더가 사용자에게 보고. `package-lock.json`은 편집자 범위 밖이므로 사용자 승인 후 리더가 `npm install`로 lock 갱신 → 검증 → 게이트 재진입.
+PR 머지 후 deploy-ops가 main job `FAILED`, `npm ci` 단계 실패(lock 불일치)를 보고 → 리더가 사용자에게 보고. `package-lock.json`은 편집자 범위 밖이므로 사용자 승인 후 리더가 `npm install`로 lock 갱신 → 새 기능 브랜치에서 검증 → PR로 수정본을 올린다.
+
+### 오류 흐름 3: main 직접 배포 요청
+사용자가 "이거 main에 바로 올려줘"라고 명시 → 기능 브랜치에서 검증까지 마친 뒤, 푸시 직전에 "main에 직접 푸시하면 바로 프로덕션에 배포돼요. 진행할까요?"로 한 번 더 확인 → 승인 시에만 `git switch main && git merge --ff-only feature/… && git push origin main`. fast-forward가 안 되면 멈추고 PR을 제안한다.
 
 ### 작업 목록 도구·name 없는 흐름
 `TaskCreate`, `Agent.name`이 없어도 `tasks.md`의 담당 열에 기록한 ID로 `SendMessage`하여 재작업이 진행되는지 확인한다.

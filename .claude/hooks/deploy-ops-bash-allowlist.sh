@@ -72,7 +72,7 @@ if prog == "git":
         if any(a.startswith(("--output", "--ext-diff", "--textconv", "-d", "-D", "-m", "-M", "--delete", "--move", "--set-upstream", "-u")) for a in argv[2:]):
             deny("git write options are not allowed")
         sys.exit(0)
-    deny("only git log/status/rev-parse/ls-remote/branch are allowed")
+    deny("only git log/status/rev-parse/ls-remote/branch are allowed. Commands already run from the repo root: drop git -C, npm --prefix and cd.")
 
-deny("command not in allowlist (curl, dig, aws amplify get-*/list-*, git log/status)")
+deny("command not in allowlist (curl, dig, aws amplify get-*/list-*, git log/status). Commands already run from the repo root: drop git -C, npm --prefix and cd.")
 ' || exit 2
