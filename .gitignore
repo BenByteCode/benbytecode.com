@@ -25,3 +25,7 @@ pnpm-debug.log*
 
 # harness working files
 _workspace/
+
+# user-provided reference material for Claude (Inbox) and development artifacts (Output)
+Inbox/
+Output/
