@@ -1,0 +1,70 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import AppDocPage from '../../../components/AppDocPage.astro';
+
+const enUrl = new URL('/apps/dailyreps/', Astro.site).href;
+const koUrl = new URL('/apps/dailyreps/ko/', Astro.site).href;
+---
+
+<Layout
+  title="DailyReps Support - BenByteCode"
+  description="DailyReps helps you keep up your daily exercise and study habits, like running, workouts, learning Chinese or picking up a new tech skill."
+>
+  <link slot="head" rel="alternate" hreflang="en" href={enUrl} />
+  <link slot="head" rel="alternate" hreflang="ko" href={koUrl} />
+  <main class="flex-grow">
+    <AppDocPage
+      slug="dailyreps"
+      name="DailyReps"
+      current="support"
+      switchTo={{ href: '/apps/dailyreps/ko/', label: '한국어', lang: 'ko' }}
+    >
+      <h1>DailyReps Support</h1>
+      <p>DailyReps helps you keep up your daily exercise and study habits, like running, workouts, learning Chinese or picking up a new tech skill. Log a habit with one tap, see your streaks and weekly progress, and check in from widgets and your Apple Watch. If you have any questions or issues using DailyReps, feel free to reach out.</p>
+
+      <h2>Contact</h2>
+      <p>Email: <a href="mailto:benbytecode@gmail.com?subject=DailyReps%20Support">benbytecode@gmail.com</a></p>
+      <p>Please include your iPhone model, iOS version and the DailyReps version (Settings → About → Version).</p>
+
+      <h2>Frequently Asked Questions</h2>
+
+      <h3>How do I add a habit?</h3>
+      <p>On the Today tab, tap the + button, or go to Settings → New Habit. Choose one of the suggested habits or create your own, then set how you measure it (a check, duration, distance or a count) and how often you want to do it.</p>
+
+      <h3>How do I import workouts from the Health app?</h3>
+      <p>Go to Settings → Health and turn on Import from Health, then allow access to workouts. Running workouts are logged to your Running habit, and all other workouts except walking are logged to your Workout habit. Workouts you change or delete in the Health app are updated on the next import.</p>
+      <p>Imported workouts stay on that iPhone and are not synced through iCloud. To include them on another iPhone, turn on the connection on that iPhone too.</p>
+
+      <h3>Do my habits sync between my devices?</h3>
+      <p>Yes. When you're signed in to iCloud, your habits and entries sync to your other iPhones and your Apple Watch that use the same Apple ID. You can check the status in the iCloud section of Settings. If you're not signed in to iCloud, your entries are saved only on that iPhone.</p>
+
+      <h3>How does the Apple Watch app work?</h3>
+      <p>The watch shows today's habits. You can check them off or enter a value right on the watch, and entries sync with your iPhone through iCloud. Workouts imported from the Health app are sent directly from your iPhone to the watch as daily totals, so open DailyReps on your iPhone to bring them up to date. You can also add the Today's Habits complication to your watch face.</p>
+
+      <h3>How do I use the widgets?</h3>
+      <p>Add the Today's Habits widget to your Home Screen to see today's progress. The medium size lets you check off habits right from the widget. The Lock Screen Habits widget shows your progress on the Lock Screen.</p>
+
+      <h3>How do I set up reminders?</h3>
+      <p>Edit a habit and turn on Get Reminders, then choose the time and days. You can see all your reminders in Settings → Notifications. If you log the habit before the reminder time, you won't get the reminder that day.</p>
+
+      <h3>Can DailyReps log my FlipHanzi study time?</h3>
+      <p>Yes. If you use FlipHanzi on the same iPhone, go to Settings → FlipHanzi, turn on FlipHanzi Import and choose the habit to log to. Your daily FlipHanzi study minutes are imported when you open DailyReps. To stop, turn the import off. You can keep the imported entries or delete them all.</p>
+
+      <h3>How do I change the language?</h3>
+      <p>DailyReps is available in English and Korean and follows your iPhone's language. To use a different language for DailyReps only, go to the iPhone Settings app → Apps → DailyReps → Language. If you don't see Language there, add a second language in Settings → General → Language &amp; Region first.</p>
+
+      <h3>How do I delete a habit?</h3>
+      <p>Swipe left on a habit on the Today tab, or edit the habit and tap Archive. Archived habits keep their entries and are listed in Settings → Archived Habits, where you can restore them or tap Delete Permanently to delete the habit and all its entries.</p>
+
+      <h3>How do I delete all my data?</h3>
+      <p>Deleting the app removes all DailyReps data from that iPhone. To also delete the copy in iCloud, go to the iPhone Settings app → your name → iCloud → Manage Account Storage, choose DailyReps if it's listed and delete its data. See the <a href="/apps/dailyreps/privacy/">Privacy Policy</a> for details.</p>
+
+      <h2>Useful Links</h2>
+      <ul>
+        <li><a href="/apps/dailyreps/privacy/">Privacy Policy</a></li>
+      </ul>
+
+      <p>Thank you for using DailyReps!</p>
+    </AppDocPage>
+  </main>
+</Layout>

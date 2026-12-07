@@ -4,13 +4,17 @@ export interface Props {
   title: string;
   description?: string;
   image?: string;
+  lang?: string;
 }
 
 const {
   title,
   description = "A two-person engineering team specializing in full-stack web, iOS, and visionOS development.",
   image = "/og-image.png",
+  lang = "en",
 } = Astro.props;
+
+const ogLocale = lang === "ko" ? "ko_KR" : "en_US";
 
 // Absolute URLs for canonical / social previews (based on `site` in astro.config.mjs)
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -27,7 +31,7 @@ const FONT_URL = "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;70
 ---
 
 <!doctype html>
-<html lang="en" class="dark">
+<html lang={lang} class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -37,6 +41,8 @@ const FONT_URL = "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;70
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
     <link rel="sitemap" href="/sitemap.xml" />
+    <!-- Page-specific head tags (e.g. hreflang alternates) -->
+    <slot name="head" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -48,7 +54,7 @@ const FONT_URL = "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;70
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={imageAlt} />
-    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale" content={ogLocale} />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />

@@ -8,7 +8,7 @@ benbytecode.com을 개선할 후보를 모아 두는 곳이에요. 처음 작성
 |---|---|---|---|
 | 1 | **홈 화면을 출시한 앱 중심으로** | 홈 문구는 "web, iOS, visionOS"와 풀스택 웹을 내세우지만, 실제로 출시한 결과물은 iOS·watchOS 앱 3개예요. 홈에 앱 섹션을 두면 무엇을 만드는 팀인지 바로 보여요. | 완료 (PR #5) |
 | 2 | **프로젝트 카드에 앱 아이콘과 App Store 배지** | "View Live" 문구 대신 Apple 공식 배지를 쓰면 앱이라는 점과 누를 곳이 분명해져요. | 완료 (PR #5) |
-| 3 | **앱별 개인정보 처리방침·지원 페이지를 이 사이트로 모으기** | App Store에는 지원 URL과 개인정보 처리방침 URL이 필요해요. 지금 DailyReps는 별도의 `DailyReps-Support` 사이트를 써요. `benbytecode.com/apps/<앱>/privacy` 같은 주소로 모으면 관리할 곳이 줄고 회사 사이트로서 신뢰도가 올라가요. 옮기면 App Store Connect의 URL도 바꿔야 해요. | 대기 |
+| 3 | **앱별 개인정보 처리방침·지원 페이지를 이 사이트로 모으기** | App Store에는 지원 URL과 개인정보 처리방침 URL이 필요해요. 지금 DailyReps는 별도의 `DailyReps-Support` 사이트를 써요. `benbytecode.com/apps/<앱>/privacy` 같은 주소로 모으면 관리할 곳이 줄고 회사 사이트로서 신뢰도가 올라가요. 옮기면 App Store Connect의 URL도 바꿔야 해요. 세 앱의 지원·개인정보 처리방침 페이지(DailyReps는 한국어 포함 8개)를 `/apps/<앱>/`, `/apps/<앱>/privacy/`로 옮겼어요. 본문은 원본과 단어 단위로 같고, BirdieBoard의 자리표시자 TestFlight 링크만 App Store 링크로 바꿨어요. App Store Connect URL 교체와 기존 GitHub Pages 정리는 남아 있어요. | 완료 (PR #11) |
 | 4 | **링크 미리보기와 검색 노출** | Open Graph·Twitter 메타 태그와 사이트맵이 없어요. 메신저나 SNS에 링크를 붙이면 이미지 없는 미리보기가 떠요. 공유 이미지(`public/og-image.png`, 1200×630)와 페이지별 메타 태그, `src/pages`에서 자동으로 만드는 `sitemap.xml`, `robots.txt`를 넣었어요. 사이트 주소(`site`)도 www로 바꿨어요. | 완료 (PR #10) |
 | 5 | **About 페이지의 개인 연락처 줄이기** | 두 사람의 개인 휴대폰 번호와 개인 이메일이 공개돼 있어요. 번호는 빼고 회사 이메일 하나로 줄이는 걸 권해요. 사실 정보라 바꿀 값은 사용자가 정해요. | 대기 |
 | 6 | **로고·favicon 교체** | favicon `type`이 `image/jpeg`로 잘못 적혀 있었고, PNG에는 체크무늬가 그림으로 박혀 있었어요. 헤더 로고는 보라색 배경이 칠해진 정사각형이었어요. 브랜드(Benjamin Bites Codes)를 담은 새 `{B` 마크(픽셀로 베어 문 자국)로 바꿨어요. 원본 생성기는 `Output/logo-drafts/gen_logo.py`에 있어요(git 제외). | 완료 (PR #7) |

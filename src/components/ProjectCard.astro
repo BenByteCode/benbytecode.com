@@ -8,10 +8,11 @@ export interface Props {
   githubUrl?: string;
   liveUrl: string;
   icon?: string;
+  slug?: string;
   category?: string;
 }
 
-const { title, description, technologies, githubUrl, liveUrl, icon, category } = Astro.props;
+const { title, description, technologies, githubUrl, liveUrl, icon, slug, category } = Astro.props;
 const isAppStore = liveUrl.startsWith('https://apps.apple.com/');
 ---
 
@@ -76,4 +77,12 @@ const isAppStore = liveUrl.startsWith('https://apps.apple.com/');
       </a>
     )}
   </div>
+
+  {slug && (
+    <p class="mt-3 text-sm text-gray-500">
+      <a href={`/apps/${slug}/`} class="text-code-blue hover:text-code-green transition-colors">Support</a>
+      <span aria-hidden="true"> · </span>
+      <a href={`/apps/${slug}/privacy/`} class="text-code-blue hover:text-code-green transition-colors">Privacy</a>
+    </p>
+  )}
 </div>

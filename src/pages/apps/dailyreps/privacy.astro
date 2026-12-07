@@ -1,0 +1,81 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import AppDocPage from '../../../components/AppDocPage.astro';
+
+const enUrl = new URL('/apps/dailyreps/privacy/', Astro.site).href;
+const koUrl = new URL('/apps/dailyreps/ko/privacy/', Astro.site).href;
+---
+
+<Layout
+  title="DailyReps Privacy Policy - BenByteCode"
+  description="DailyReps has no accounts and no servers. This privacy policy explains what information the app uses, where it is stored, and how you can delete it."
+>
+  <link slot="head" rel="alternate" hreflang="en" href={enUrl} />
+  <link slot="head" rel="alternate" hreflang="ko" href={koUrl} />
+  <main class="flex-grow">
+    <AppDocPage
+      slug="dailyreps"
+      name="DailyReps"
+      current="privacy"
+      switchTo={{ href: '/apps/dailyreps/ko/privacy/', label: '한국어', lang: 'ko' }}
+    >
+      <h1>Privacy Policy</h1>
+      <p><strong>Last updated:</strong> December 5, 2026</p>
+
+      <p>DailyReps respects your privacy. This privacy policy explains what information the app uses, where it is stored, and how you can delete it.</p>
+      <p>In short: DailyReps has no accounts and no servers. Your data stays on your devices and in your own iCloud account, and we never receive it.</p>
+
+      <h2>1. Information the App Uses</h2>
+      <ul>
+        <li>The habits you create: name, category, icon, unit, goal, schedule and reminder settings</li>
+        <li>The entries you log: date, value, and any topic or note you add</li>
+        <li>App settings, such as the first day of the week</li>
+        <li>If you turn on the Health connection: workouts from the Health app (workout type, start time, duration and running distance)</li>
+        <li>If you turn on the FlipHanzi connection: your daily study minutes from the FlipHanzi app on the same iPhone</li>
+      </ul>
+      <p>DailyReps does not use advertising, analytics or tracking, does not include third-party SDKs, and does not collect your name, email address, location, contacts or advertising identifier.</p>
+
+      <h2>2. How We Use Your Data</h2>
+      <ul>
+        <li>To show your habits, streaks, goals and statistics in the app, widgets and Apple Watch app</li>
+        <li>To log your Running and Workout habits automatically from the Health app</li>
+        <li>To log your study habit automatically from FlipHanzi</li>
+        <li>To send the habit reminders you set up (local notifications scheduled on your iPhone)</li>
+      </ul>
+
+      <h2>3. Where Your Data Is Stored</h2>
+      <ul>
+        <li><strong>On your devices.</strong> Your habits and entries are stored on your iPhone and shared with the DailyReps widgets on the same device.</li>
+        <li><strong>In your iCloud account.</strong> When you're signed in to iCloud, your habits and entries, including entries imported from FlipHanzi, sync through your private iCloud database to your other devices and your Apple Watch that use the same Apple ID. This data is stored by Apple under your Apple ID and we cannot access it. If you're not signed in to iCloud, your data stays on that iPhone.</li>
+        <li><strong>Health data stays on your iPhone.</strong> Workouts imported from the Health app are stored only on that iPhone. They are not synced through iCloud and are not included in iCloud backups. Only daily totals are sent directly to your paired Apple Watch. DailyReps only reads workouts and never writes or changes data in the Health app. Health data is not used for advertising or shared with anyone.</li>
+        <li><strong>FlipHanzi.</strong> DailyReps reads a summary of your daily study minutes that FlipHanzi saves in a shared folder on the same iPhone. That summary identifies your FlipHanzi account only by a one-way hash. The study time is saved as entries in your study habit.</li>
+      </ul>
+
+      <h2>4. Data Sharing</h2>
+      <p>We do not sell, share or receive your personal data. DailyReps does not send your data to us or to any third party. The only service involved is Apple's iCloud, which syncs your data under your own Apple ID.</p>
+
+      <h2>5. Your Choices and Deleting Your Data</h2>
+      <ul>
+        <li>You can edit or delete any entry you logged, and permanently delete a habit with all its entries in Settings → Archived Habits.</li>
+        <li>You can turn off the Health connection in Settings → Health, and revoke DailyReps's access to Health data in the Health app (your profile → Apps → DailyReps). Entries imported from the Health app are deleted with their habit, or when you delete the app.</li>
+        <li>You can turn off the FlipHanzi connection in Settings → FlipHanzi and delete all imported entries there.</li>
+        <li>Deleting the app removes all DailyReps data from that iPhone. To delete the copy in iCloud, go to the iPhone Settings app → your name → iCloud → Manage Account Storage, choose DailyReps if it's listed and delete its data.</li>
+      </ul>
+      <p>Because we don't hold any of your data, we can't view or delete it for you, but we're happy to help. Email us at <a href="mailto:benbytecode@gmail.com">benbytecode@gmail.com</a>.</p>
+
+      <h2>6. Children's Privacy</h2>
+      <p>DailyReps does not knowingly collect personal information from anyone, including children.</p>
+
+      <h2>7. Changes to This Policy</h2>
+      <p>If we change this policy, we will update this page and the date above.</p>
+
+      <h2>8. Contact Us</h2>
+      <p>If you have questions or concerns about this policy, please contact us at:</p>
+      <p>
+        Email: <a href="mailto:benbytecode@gmail.com">benbytecode@gmail.com</a>
+      </p>
+
+      <p>Thank you for using DailyReps!</p>
+    </AppDocPage>
+  </main>
+</Layout>

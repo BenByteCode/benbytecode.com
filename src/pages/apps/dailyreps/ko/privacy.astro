@@ -1,0 +1,83 @@
+---
+import Layout from '../../../../layouts/Layout.astro';
+import AppDocPage from '../../../../components/AppDocPage.astro';
+
+const enUrl = new URL('/apps/dailyreps/privacy/', Astro.site).href;
+const koUrl = new URL('/apps/dailyreps/ko/privacy/', Astro.site).href;
+---
+
+<Layout
+  title="DailyReps 개인정보 처리방침 - BenByteCode"
+  description="DailyReps에는 계정도 서버도 없습니다. 이 개인정보 처리방침은 앱이 어떤 정보를 쓰고, 어디에 저장하며, 어떻게 지울 수 있는지 설명합니다."
+  lang="ko"
+>
+  <link slot="head" rel="alternate" hreflang="en" href={enUrl} />
+  <link slot="head" rel="alternate" hreflang="ko" href={koUrl} />
+  <main class="flex-grow">
+    <AppDocPage
+      slug="dailyreps"
+      name="DailyReps"
+      current="privacy"
+      lang="ko"
+      switchTo={{ href: '/apps/dailyreps/privacy/', label: 'English', lang: 'en' }}
+    >
+      <h1>개인정보 처리방침</h1>
+      <p><strong>최종 업데이트:</strong> 2026년 12월 5일</p>
+
+      <p>DailyReps는 사용자의 개인정보를 존중합니다. 이 개인정보 처리방침은 앱이 어떤 정보를 쓰고, 어디에 저장하며, 어떻게 지울 수 있는지 설명합니다.</p>
+      <p>요약하면, DailyReps에는 계정도 서버도 없습니다. 데이터는 사용자의 기기와 사용자 본인의 iCloud 계정에만 있고, 개발자는 이 데이터를 받지 않습니다.</p>
+
+      <h2>1. 앱이 사용하는 정보</h2>
+      <ul>
+        <li>사용자가 만든 습관: 이름, 카테고리, 아이콘, 단위, 목표, 주기, 알림 설정</li>
+        <li>사용자가 남긴 기록: 날짜, 값, 직접 입력한 주제나 메모</li>
+        <li>주 시작 요일 같은 앱 설정</li>
+        <li>건강 앱 연동을 켠 경우: 건강 앱의 운동 기록(운동 유형, 시작 시각, 시간, 러닝 거리)</li>
+        <li>FlipHanzi 연동을 켠 경우: 같은 iPhone의 FlipHanzi 앱이 남긴 하루 공부 시간</li>
+      </ul>
+      <p>DailyReps는 광고, 분석, 추적 기능을 쓰지 않고, 외부 SDK를 포함하지 않으며, 이름·이메일 주소·위치·연락처·광고 식별자를 수집하지 않습니다.</p>
+
+      <h2>2. 정보의 사용 목적</h2>
+      <ul>
+        <li>앱·위젯·Apple Watch 앱에서 습관, 연속 기록, 목표, 통계를 보여 주기 위해</li>
+        <li>건강 앱의 운동 기록으로 러닝·워크아웃 습관을 자동으로 기록하기 위해</li>
+        <li>FlipHanzi 공부 시간으로 학습 습관을 자동으로 기록하기 위해</li>
+        <li>사용자가 설정한 습관 알림을 보내기 위해(iPhone에서 예약하는 로컬 알림)</li>
+      </ul>
+
+      <h2>3. 정보가 저장되는 곳</h2>
+      <ul>
+        <li><strong>사용자의 기기.</strong> 습관과 기록은 iPhone에 저장되고, 같은 기기의 DailyReps 위젯과 공유됩니다.</li>
+        <li><strong>사용자의 iCloud 계정.</strong> iCloud에 로그인해 있으면 습관과 기록(FlipHanzi에서 가져온 기록 포함)이 사용자의 비공개 iCloud 데이터베이스를 통해 같은 Apple ID를 쓰는 다른 기기와 Apple Watch로 동기화됩니다. 이 데이터는 Apple이 사용자의 Apple ID 아래에 보관하며 개발자는 볼 수 없습니다. iCloud에 로그인하지 않았다면 데이터는 그 iPhone에만 있습니다.</li>
+        <li><strong>건강 데이터는 iPhone에만 남습니다.</strong> 건강 앱에서 가져온 운동 기록은 그 iPhone에만 저장되며, iCloud로 동기화되지 않고 iCloud 백업에도 포함되지 않습니다. 짝지은 Apple Watch에는 날짜별 합계만 직접 보냅니다. DailyReps는 운동 기록을 읽기만 하고 건강 앱의 데이터를 쓰거나 바꾸지 않습니다. 건강 데이터는 광고에 쓰이지 않으며 누구와도 공유되지 않습니다.</li>
+        <li><strong>FlipHanzi.</strong> DailyReps는 FlipHanzi가 같은 iPhone의 공유 폴더에 저장한 하루 공부 시간 요약을 읽습니다. 이 요약은 FlipHanzi 계정을 단방향 해시로만 구분합니다. 공부 시간은 학습 습관의 기록으로 저장됩니다.</li>
+      </ul>
+
+      <h2>4. 정보의 제공</h2>
+      <p>개발자는 사용자의 개인정보를 판매하거나 제3자에게 제공하지 않으며, 받지도 않습니다. DailyReps는 사용자의 데이터를 개발자나 제3자에게 보내지 않습니다. 관여하는 서비스는 사용자 본인의 Apple ID로 데이터를 동기화하는 Apple의 iCloud뿐입니다.</p>
+
+      <h2>5. 사용자의 선택과 데이터 삭제</h2>
+      <ul>
+        <li>직접 남긴 기록은 언제든 고치거나 지울 수 있고, 설정 → 보관된 습관에서 습관과 그 기록을 모두 영구 삭제할 수 있습니다.</li>
+        <li>건강 앱 연동은 설정 → 건강 앱에서 끌 수 있고, 건강 데이터 접근 권한은 건강 앱(프로필 → 앱 → DailyReps)에서 거둘 수 있습니다. 건강 앱에서 가져온 기록은 그 습관을 영구 삭제하거나 앱을 삭제하면 함께 지워집니다.</li>
+        <li>FlipHanzi 연동은 설정 → FlipHanzi에서 끌 수 있고, 가져온 기록도 그곳에서 모두 지울 수 있습니다.</li>
+        <li>앱을 삭제하면 그 iPhone의 DailyReps 데이터가 모두 지워집니다. iCloud에 있는 사본은 iPhone 설정 앱 → 내 이름 → iCloud → 계정 저장 공간 관리에서 DailyReps가 보이면 골라 삭제할 수 있습니다.</li>
+      </ul>
+      <p>개발자는 사용자의 데이터를 보관하지 않아 대신 열람하거나 지워 드릴 수는 없지만, 도움이 필요하면 <a href="mailto:benbytecode@gmail.com">benbytecode@gmail.com</a>으로 연락해 주세요.</p>
+
+      <h2>6. 아동의 개인정보</h2>
+      <p>DailyReps는 아동을 포함한 누구의 개인정보도 알면서 수집하지 않습니다.</p>
+
+      <h2>7. 방침의 변경</h2>
+      <p>이 방침이 바뀌면 이 페이지와 위의 날짜를 업데이트합니다.</p>
+
+      <h2>8. 문의</h2>
+      <p>이 방침에 대한 질문이나 의견은 아래로 연락해 주세요.</p>
+      <p>
+        이메일: <a href="mailto:benbytecode@gmail.com">benbytecode@gmail.com</a>
+      </p>
+
+      <p>DailyReps를 이용해 주셔서 감사합니다!</p>
+    </AppDocPage>
+  </main>
+</Layout>
