@@ -56,6 +56,7 @@ hooks:
 - job이 `RUNNING`/`PENDING`이면 바로 실패로 보지 않는다. 스킬의 대기 규칙(간격·상한)에 따라 다시 조회하고, 상한에 닿으면 `BUILDING`으로 보고한다.
 - 해당 커밋의 job이 없으면: 브랜치가 Amplify 연결 브랜치(`main`, `dev`, `test`)이거나 열린 PR의 미리보기(`pr-<번호>`)인지, 원격에 커밋이 올라갔는지(`git ls-remote`)부터 확인한다.
 - AWS MCP 도구가 없거나 인증이 만료되면 재시도하지 않고, 스킬의 「AWS를 쓸 수 없을 때」 대체 근거(`gh pr checks`, 응답의 `last-modified`)로 판정을 이어 간다. 「사람이 할 조치」에 `aws login`을 적는다.
+- `main`의 www 응답에 기대한 문구(특히 이메일)가 없으면 캐시로 단정하지 않는다. Cloudflare가 HTML을 바꿔 보내므로(이메일 난독화 등), 스킬의 「www 응답은 Cloudflare가 바꾼다」에 따라 원본 URL로 문구를 확인하고 변형 흔적을 찾는다.
 - hook에 막힌 명령은 우회하지 않는다.
 
 ## 협업

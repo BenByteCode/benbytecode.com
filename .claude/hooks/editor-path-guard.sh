@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # PreToolUse hook (matcher: Write|Edit) for site-editor.
-# site-editor may only write site sources and its own report. Deploy config (amplify.yml),
+# site-editor may only write site sources. Its report goes back as message text and the leader
+# saves it under _workspace/, so _workspace/ is no longer writable here (retro 3). Deploy config (amplify.yml),
 # dependency files (package*.json), the harness itself (.claude/) and docs are out of scope,
 # because changing them alters builds or production behaviour and needs the leader's/user's call.
 # Paths are resolved with realpath so `src/../amplify.yml` or symlinks cannot escape. Fails closed.
@@ -14,9 +15,9 @@ root = os.path.realpath(os.environ.get("CLAUDE_PROJECT_DIR", os.getcwd()))
 if not path:
     sys.exit("Blocked: no file_path given")
 target = os.path.realpath(path if os.path.isabs(path) else os.path.join(root, path))
-allowed = [os.path.join(root, d) for d in ("src", "public", "_workspace")]
+allowed = [os.path.join(root, d) for d in ("src", "public")]
 if any(target == a or target.startswith(a + os.sep) for a in allowed):
     sys.exit(0)
-sys.exit("Blocked: site-editor may only write under src/, public/ or _workspace/ (got: " + target + "). "
-         "Report the needed change to the leader instead.")
+sys.exit("Blocked: site-editor may only write under src/ or public/ (got: " + target + "). "
+         "Put your report in your final message, and list any other needed change in the out-of-scope section of the report.")
 ' || exit 2

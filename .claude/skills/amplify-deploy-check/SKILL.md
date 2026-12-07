@@ -16,6 +16,7 @@ description: "benbytecode.com 배포 확인·장애 진단 절차(읽기 전용)
 | PR 미리보기 | `main` 대상 PR마다 Amplify 브랜치 `pr-<PR 번호>`가 생기고 PR을 닫으면 삭제된다 |
 | 미리보기 URL | `https://<branch>.d3398yk51xv8lb.amplifyapp.com` (PR은 `https://pr-<번호>.d3398yk51xv8lb.amplifyapp.com`) |
 | 프로덕션 URL | `https://www.benbytecode.com` (apex는 Cloudflare가 301로 www에 보냄) |
+| 프로덕션 원본 URL | `https://main.d3398yk51xv8lb.amplifyapp.com` — 같은 `main` 빌드를 Cloudflare를 거치지 않고 받는다 |
 | 라우트 | `/`, `/projects/`, `/about/` (끝 `/` 없는 경로는 Amplify가 한 번 더 리다이렉트) |
 
 ## 1. 커밋 → job 찾기
@@ -48,10 +49,24 @@ MCP가 없으면 CLI: `aws amplify list-jobs --region us-east-2 --app-id d3398yk
 | 대상 | 명령 | 기대 |
 | --- | --- | --- |
 | 바뀐 페이지 | `curl -s -o /dev/null -w "%{http_code}\n" <URL>/<route>/` | `200` |
-| 변경 반영 | `curl -s -H "Cache-Control: no-cache" <URL>/<route>/` 출력에서 바뀐 문구 Grep (파이프 금지이므로 출력 자체를 읽는다) | 문구 있음 |
+| 변경 반영 | `curl -s -H "Cache-Control: no-cache" <URL>/<route>/` 출력에서 바뀐 문구 Grep (파이프 금지이므로 출력 자체를 읽는다). `main`이면 아래 「www 응답은 Cloudflare가 바꾼다」에 따라 문구는 원본 URL에서 본다 | 문구 있음 |
 | 프로덕션 엣지 | `curl -sI https://www.benbytecode.com/` | `server: cloudflare`, `via:`에 `CloudFront` |
 | apex 리다이렉트 (main만) | `curl -s -o /dev/null -w "%{http_code} -> %{redirect_url}\n" https://benbytecode.com/about/` | `301 -> https://www.benbytecode.com/about/` |
 | 전 라우트 (main만) | `/`, `/projects/`, `/about/` 각각 200 | 모두 200 |
+
+### www 응답은 Cloudflare가 바꾼다 (`main`)
+
+Cloudflare는 프록시하면서 HTML과 일부 파일을 바꿔서 보낸다. 그래서 빌드에 있는 문구가 www 응답에는 그대로 없을 수 있다.
+
+| Cloudflare 기능 | www에서 보이는 모습 |
+| --- | --- |
+| Email Address Obfuscation | `mailto:` 링크와 이메일 문자열이 `/cdn-cgi/l/email-protection#…` 링크와 `[email protected]`로 바뀐다. 방문자 브라우저에서는 스크립트가 원래 주소로 되돌린다 |
+| AI 크롤러 관리(managed robots.txt) | `/robots.txt` 앞에 Cloudflare 관리 블록(AI 크롤러 `Disallow`)이 붙고, 사이트의 줄은 그 뒤에 온다 |
+
+- 바뀐 **문구**는 `job SUCCEED` 뒤에 **프로덕션 원본 URL**에서 확인한다. 같은 빌드 산출물이라 Cloudflare 변형이 없다.
+- www에서는 상태 코드, 엣지 헤더(`server: cloudflare`, `via` CloudFront), `last-modified`가 이번 job 이후인지로 새 배포본이 나가는지 본다. 이메일이 바뀌는 변경이면 www에 `/cdn-cgi/l/email-protection`이 있는지만 본다.
+- 원본에는 있는데 www에 없는 문구는 `DEPLOYED_BUT_STALE`로 판정하기 전에 위 표의 변형 흔적부터 찾는다. 왜냐하면 PR #12 확인에서 www에 `mailto:support@…`가 보이지 않았는데, 캐시가 아니라 이메일 난독화였기 때문이다. 변형을 캐시로 오판하면 필요 없는 캐시 비우기를 사람에게 시키게 된다.
+- PR 미리보기(`pr-<번호>`)와 `dev`/`test`는 Cloudflare를 거치지 않아 이 절이 해당하지 않는다.
 
 판정:
 - job `SUCCEED` + 응답 기대값 충족 → `DEPLOYED`
@@ -75,7 +90,7 @@ AWS MCP 도구가 없으면(`Unknown tool`) CLI로 바꾼다. CLI도 인증 오�
 | --- | --- | --- |
 | 푸시했는데 빌드 없음 | 1단계 job 목록, `git ls-remote` | 기능 브랜치 푸시만으로는 빌드되지 않는다(정상). PR을 열었는데 `pr-<번호>`가 없으면 `GetBranch`(`main`)의 `enablePullRequestPreview`와 앱 브랜치 수(앱당 50개 한도) 확인 |
 | 빌드 실패 | `GetJob` 단계 상태 | lock 불일치면 `package-lock.json` 커밋 여부 |
-| 변경이 안 보임 | job 상태 → 캐시 헤더 | 3단계 `DEPLOYED_BUT_STALE` 처리 |
+| 변경이 안 보임 | job 상태 → 원본 URL 응답 → 캐시 헤더 | 원본에도 없으면 빌드 문제, 원본에만 있으면 「www 응답은 Cloudflare가 바꾼다」의 변형인지 먼저 보고, 아니면 3단계 `DEPLOYED_BUT_STALE` 처리 |
 | apex가 www로 안 감 | apex `curl -sI`의 `server`, `location` | `server: cloudflare`가 아니면 DNS가 Proxied가 아님. 맞으면 Redirect Rule `apex to www` 확인을 사람에게 요청 |
 | 하위 페이지가 홈으로 보임 | `GetApp`의 `customRules` | `/<*>` → `/index.html` 규칙이 있으면 원인. 콘솔에서 삭제를 사람에게 요청 |
 

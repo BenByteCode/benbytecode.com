@@ -21,7 +21,7 @@ description: "benbytecode.com 사이트 변경·배포를 조율한다. 프로�
 
 | 에이전트 | `subagent_type` | 입력 | 산출물 |
 | --- | --- | --- | --- |
-| site-editor | `site-editor` | 사용자 요청 원문 / 검증 Blocking | 소스 변경 + `_workspace/01_editor_changes.md` |
+| site-editor | `site-editor` | 사용자 요청 원문 / 검증 Blocking | 소스 변경 + 보고서 본문 → 리더가 `_workspace/01_editor_changes.md`로 저장(재작업은 같은 파일에 `## 재작업 N회차`로 덧붙임) |
 | site-verifier | `site-verifier` | 요청 원문 + `01_editor_changes.md` 경로 | 보고서 본문 → 리더가 `_workspace/02_verifier_report.md`(재검증은 `02_verifier_report_r{N}.md`)로 저장 |
 | deploy-ops | `deploy-ops` | 브랜치, 커밋 SHA, 확인할 경로·문구 / 장애 증상 | 보고서 본문 → 리더가 `_workspace/03_deploy_report_{branch}.md`로 저장(미리보기와 프로덕션을 둘 다 확인하면 파일이 둘) |
 
@@ -68,10 +68,10 @@ description: "benbytecode.com 사이트 변경·배포를 조율한다. 프로�
 
 ```
 Agent(subagent_type: "site-editor", description: "Edit site for request",
-      prompt: "요청 원문: {원문}\n사용자에게 확인한 추가 정보: {…}\n보고서는 _workspace/01_editor_changes.md에 쓴다.")
+      prompt: "요청 원문: {원문}\n사용자에게 확인한 추가 정보: {…}\n보고서는 마지막 메시지 본문으로 반환한다.")
 ```
 
-반환된 에이전트 ID를 T1 담당 열에 적는다. 마지막 줄이 `edit blocked`면 사유를 사용자에게 전하고 멈춘다. `_workspace/01_editor_changes.md`가 없고 보고서가 본문으로만 왔으면 리더가 그 본문을 이 파일로 저장한다(검증자와 deploy-ops 보고서처럼). Phase 경계는 파일이라, 이 파일이 없으면 검증자가 편집 의도를 모르고 diff만 보게 되기 때문이다.
+반환된 에이전트 ID를 T1 담당 열에 적는다. 첫 줄이 `edit blocked`면 사유를 사용자에게 전하고 멈춘다. `edit done`이면 그 아래 보고서 본문을 `_workspace/01_editor_changes.md`로 저장한다(검증자·deploy-ops 보고서와 같은 방식). 세 에이전트 모두 보고서를 본문으로 돌려주고 리더가 저장한다. 런타임이 서브에이전트의 보고서 파일 쓰기를 막는 경우가 있어서, 하나의 경로로 통일해야 매번 파일이 있는지 확인할 필요가 없다. Phase 경계는 여전히 파일이라 검증자에게는 이 파일 경로를 넘긴다.
 
 ### 3단계: 검증 (재작업 루프 최대 2회)
 
@@ -82,7 +82,7 @@ Agent(subagent_type: "site-verifier", description: "Verify site change",
 
 1. 반환 본문을 `_workspace/02_verifier_report.md`에 그대로 저장한다.
 2. `verify PASS` → 4단계.
-3. `verify NEEDS_FIX` → `SendMessage(to: {site-editor ID}, message: "_workspace/02_verifier_report.md의 Blocking을 고쳐라. Recommended는 범위가 작으면 함께.")`. 전송이 실패하면(에이전트 소멸 등) 같은 내용으로 `site-editor`를 새로 실행한다. 수정 후 `site-verifier`를 **새로** 실행해 `02_verifier_report_r{N}.md`로 저장한다.
+3. `verify NEEDS_FIX` → `SendMessage(to: {site-editor ID}, message: "_workspace/02_verifier_report.md의 Blocking을 고쳐라. Recommended는 범위가 작으면 함께. 이번에 바꾼 부분만 본문으로 보고한다.")`. 전송이 실패하면(에이전트 소멸 등) 같은 내용으로 `site-editor`를 새로 실행한다. 받은 본문을 `01_editor_changes.md` 끝에 `## 재작업 N회차`로 덧붙이고, `site-verifier`를 **새로** 실행해 `02_verifier_report_r{N}.md`로 저장한다.
 4. 재작업 2회 후에도 Blocking이 남으면 멈추고, 남은 Blocking과 시도 내역을 사용자에게 보여 주고 방향을 묻는다. 같은 문제를 계속 돌리는 것보다 사람의 판단이 싸기 때문이다.
 5. `verify blocked: 환경`이면 리더가 `npm ci`를 한 번 실행하고 검증을 1회 다시 한다.
 
